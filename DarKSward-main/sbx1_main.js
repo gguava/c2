@@ -7494,14 +7494,30 @@
     LOG("[MPD] about to call mpd_evaluateScript (120s timeout) for pe_main...");
     let pe_selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
     let evaluateStart = Date.now();
-    let evaluateDone = false;
-    let evaluateResult = 0n;
     mpd_fcall_internal(OBJC_MSGSEND, ctx, pe_selector, pe_main_cfstring, 0n, 0n, 0n, 0n, 0n, false, false, 120000n);
     LOG("[MPD] mpd_evaluateScript completed successfully");
-    // Read back pe_main.js execution markers from IOSurface (survives MPD exit)
+    // Read initial markers
     let pe_marker0 = uread64(surface_address + 0x3F00n);
     let pe_marker1 = uread64(surface_address + 0x3F08n);
     LOG(`[MPD] pe_main markers: [0x3F00]=${pe_marker0.hex()} [0x3F08]=${pe_marker1.hex()}`);
+    // Poll markers every 10s if at BBBB+MMMM/SSSS (bundle still running)
+    if (pe_marker0 === 0x4242424242424242n && (pe_marker1 === 0x4D4D4D4D4D4D4D4Dn || pe_marker1 === 0x5353535353535353n)) {
+      LOG("[MPD] At BBBB+MMMM/SSSS, polling markers every 10s...");
+      for (let poll = 1; poll <= 36; poll++) {
+        let pollStart = Date.now();
+        while (Date.now() - pollStart < 10000) { /* sleep 10s */ }
+        let pm0 = uread64(surface_address + 0x3F00n);
+        let pm1 = uread64(surface_address + 0x3F08n);
+        let elapsed = Date.now() - evaluateStart;
+        LOG(`[MPD] poll ${poll*10}s: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} elapsed=${elapsed}ms`);
+        if (pm0 === 0x4343434343434343n || pm0 === 0x4444444444444444n) {
+          LOG("[MPD] Bundle complete detected at offset 0x3F00, stopping poll");
+          pe_marker0 = pm0;
+          pe_marker1 = pm1;
+          break;
+        }
+      }
+    }
     function pe_log_marker(m) {
       switch(m) {
         case 0x5050505050505050n: LOG("[MPD] pe_main: pe() entered [PPPP]"); break;
