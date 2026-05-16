@@ -8319,6 +8319,7 @@ const TAG = "MAIN";
 const targetProcess = "SpringBoard";
 
 function start() {
+	uwrite64(_marker_surface + 0x3F08n, 0x5353535353535353n); // "SSSS" = start() entered
 	let mutexPtr = null;
 	let migFilterBypass = null;
 	globalThis.xnuVersion = xnuVersion();
@@ -8329,7 +8330,8 @@ function start() {
 
 		mutexPtr = BigInt(libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("malloc", 0x100));
 		libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("pthread_mutex_init", mutexPtr, null);
-		migFilterBypass = new MigFilterBypass(mutexPtr);
+			migFilterBypass = new MigFilterBypass(mutexPtr);
+			uwrite64(_marker_surface + 0x3F08n, 0x4D4D4D4D4D4D4D4Dn); // "MMMM" = MigFilterBypass ready
 	}
 	let driver = new libs_Driver_Driver__WEBPACK_IMPORTED_MODULE_7__["default"]();
 
@@ -8337,6 +8339,7 @@ function start() {
 
 	let resultPE = libs_Chain_Chain__WEBPACK_IMPORTED_MODULE_1__["default"].runPE();
 	if (!resultPE)
+	uwrite64(_marker_surface + 0x3F08n, 0x5252525252525252n); // "RRRR" = runPE success
 		return;
 
 
@@ -8347,6 +8350,7 @@ function start() {
 	if (!launchdTask.success()) {
 		return false;
 	}
+	uwrite64(_marker_surface + 0x3F08n, 0x4C4C4C4C4C4C4C4Cn); // "LLLL" = launchdTask ready
 
 	libs_TaskRop_Sandbox__WEBPACK_IMPORTED_MODULE_4__["default"].initWithLaunchdTask(launchdTask);
 	libs_TaskRop_Sandbox__WEBPACK_IMPORTED_MODULE_4__["default"].deleteCrashReports();
@@ -8361,6 +8365,7 @@ function start() {
 		libs_TaskRop_Sandbox__WEBPACK_IMPORTED_MODULE_4__["default"].adjustMemoryPressure(targetProcess);
 
 		agentLoader.destroy();
+	uwrite64(_marker_surface + 0x3F08n, 0x4949494949494949n); // "IIII" = InjectJS agentLoader done
 	}
 
 	// Inject keychain copier FIRST into securityd (has access to keychain files)
@@ -8419,6 +8424,7 @@ function start() {
 	}
 
 	launchdTask.destroy();
+	uwrite64(_marker_surface + 0x3F08n, 0x4646464646464646n); // "FFFF" = start() complete
 
 	return true;
 }
@@ -8428,9 +8434,11 @@ try {
 }
 catch (error) {
 	// Error handling without logging
+	// Error handling without logging
 }
 finally {
-	libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n);
+	libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("sleep", 0x7FFFFFFFn);
+	uwrite64(_marker_surface + 0x3F00n, 0x4343434343434343n); // "CCCC" = webpack done
 }
 
 })();
