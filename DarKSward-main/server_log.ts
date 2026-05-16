@@ -99,7 +99,13 @@ const httpServer = http.createServer((req, res) => {
 
     try {
       const content = fs.readFileSync(fullPath);
-      res.writeHead(200, { "Content-Type": mimeType });
+      const headers: Record<string, string> = { "Content-Type": mimeType };
+      if (ext === ".js") {
+        headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+        headers["Pragma"] = "no-cache";
+        headers["Expires"] = "0";
+      }
+      res.writeHead(200, headers);
       res.end(content);
       return;
     } catch {
