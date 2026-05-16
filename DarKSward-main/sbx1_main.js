@@ -6414,15 +6414,15 @@
           LOG(`[DIAG] mpd_fcall TIMEOUT after ${now - start}ms, addr=${address.hex()} x0=${x0.hex()}`);
           return 0xDEADn;
         }
-      } else if (now - start > 15000) {
-        LOG(`[DIAG] mpd_fcall TIMEOUT after 15s, addr=${address.hex()} x0=${x0.hex()}`);
-        return 0xDEADn;
-      }
-      if (timeout) {
+      } else if (timeout) {
+        // old boolean/MPD_FCALL_DEFAULT_TIMEOUT path
         let interval = now - start;
         if (interval > MPD_FCALL_DEFAULT_TIMEOUT) {
           return MPD_FCALL_TIMED_OUT;
         }
+      } else if (now - start > 15000) {
+        LOG(`[DIAG] mpd_fcall TIMEOUT after 15s, addr=${address.hex()} x0=${x0.hex()}`);
+        return 0xDEADn;
       }
     }
     let return_value = uread64(mpd_fcall_retval_ptr);
