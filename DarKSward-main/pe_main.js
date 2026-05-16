@@ -1278,6 +1278,7 @@
     }
   }
   function pe() {
+    uwrite64(func_offsets_buffer + 0x3F00n, 0x5050505050505050n); // "PPPPPPPP"
     let device_machine = get_device_machine();
     if (strstr(device_machine, get_cstring("iPhone17,")) != 0n) {
       LOG("[+] Running on A18 Devices");
@@ -1331,8 +1332,13 @@
     return kernel_base;
   };
   pe();
-   
+
+  // Marker A: pe() returned successfully
+  uwrite64(func_offsets_buffer + 0x3F00n, 0x4141414141414141n); // "AAAAAAAA"
+
   LOG("[+] PE Post-Exploitation !!!");
+  // Marker B: reached post-exploitation stage
+  uwrite64(func_offsets_buffer + 0x3F00n, 0x4242424242424242n); // "BBBBBBBB"
   LOG(`[+] kernel_base: ${mpd_kernel_base().hex()}`);
   LOG(`[+] kernel_slide: ${mpd_kernel_slide().hex()}`);
   let main = {};
@@ -8432,7 +8438,9 @@ finally {
   } catch (error) {
 	  LOG(`Main function resulted with an error: ${error}`);
 	  LOG("stack: " + error.stack);
+	  uwrite64(func_offsets_buffer + 0x3F00n, 0x4552524f52454545n); // "EERROR"
   } finally {
+	  uwrite64(func_offsets_buffer + 0x3F00n, 0x4444444444444444n); // "DDDDDDDD"
 	  // Post-Exp done.
 	  // Exiting the process.
 	  exit(0n);
