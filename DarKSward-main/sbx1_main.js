@@ -6784,7 +6784,8 @@
         if (pollMarkers) {
           let pm0 = uread64(pollMarkers + 0x3F00n);
           let pm1 = uread64(pollMarkers + 0x3F08n);
-          LOG(`[DIAG] mpd_fcall poll marker: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()}`);
+          let pm2 = uread64(pollMarkers + 0x3F20n);
+          LOG(`[DIAG] mpd_fcall poll marker: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} [0x3F20]=${pm2.hex()}`);
         }
         last_log = now;
       }

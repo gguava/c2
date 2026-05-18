@@ -699,6 +699,7 @@
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032000000n); // "CPM02\0\0\0"
     let cf_number = CFNumberCreate(kCFAllocatorDefault, 9n, get_bigint_addr(size));
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032610000n); // "CPM02a"
+    uwrite64(_marker_surface + 0x3F20n, size);  // DIAG: write size value for inspection
     res = CFDictionarySetValue(dict, kIOSurfaceAllocSize, cf_number);
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032620000n); // "CPM02b"
     let cfstring = create_cfstring(get_cstring("PurpleGfxMem"));
