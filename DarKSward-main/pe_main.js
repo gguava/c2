@@ -150,6 +150,8 @@
   let kCFStringEncodingUTF8 = 0x08000100n;
   let kCFTypeDictionaryKeyCallBacks = func_resolve("kCFTypeDictionaryKeyCallBacks").noPAC();
   let kCFTypeDictionaryValueCallBacks = func_resolve("kCFTypeDictionaryValueCallBacks").noPAC();
+  // DIAG: mark CF/ObjC func_resolve done
+  write64(_marker_surface + 0x3F00n, 0x5245533033000000n); // "RES03\0\0\0"
   function CFDictionaryCreateMutable(...args) {
     return fcall(CFDICTIONARYCREATEMUTABLE, ...args);
   }
@@ -211,6 +213,8 @@
   let cfstr_rw_array = create_cfstring(get_cstring("rw_array"));
   let cfstr_rw_array_8 = create_cfstring(get_cstring("rw_array_8"));
   let cfstr_unboxed_arr = create_cfstring(get_cstring("unboxed_arr"));
+  // DIAG: mark ObjC bridge + cfstrings done
+  write64(_marker_surface + 0x3F00n, 0x4252494447450000n); // "BRIDGE\0\0"
   function create_cfstring_copy(cfstring) {
     return CFStringCreateCopy(kCFAllocatorDefault, cfstring);
   }
@@ -1352,6 +1356,8 @@
   mpd_kernel_base = function () {
     return kernel_base;
   };
+  // DIAG: mark all init done, about to call pe()
+  write64(_marker_surface + 0x3F00n, 0x5052455f50450000n); // "PRE_PE\0\0"
   pe();
 
   // Marker A: pe() returned successfully

@@ -6754,7 +6754,7 @@
   }
   const MPD_FCALL_TIMED_OUT = 1n;
   const MPD_FCALL_DEFAULT_TIMEOUT = 500n;
-  function mpd_fcall_internal(address, x0, x1, x2, x3, x4, x5, x6, x7, noreturn, do_exit = false, timeout = false) {
+  function mpd_fcall_internal(address, x0, x1, x2, x3, x4, x5, x6, x7, noreturn, do_exit = false, timeout = false, pollMarkers = null) {
     let nativefcall_buf_local = surface_address + 0x100n;
     let final_fcall_buf_local = surface_address + 0x400n;
     let final_fcall_args_local = surface_address + 0x500n;
@@ -6781,6 +6781,11 @@
       let now = Date.now();
       if (now - last_log > 5000) {
         LOG(`[DIAG] mpd_fcall waiting for return, addr=${address.hex()} x0=${x0.hex()} elapsed=${now - start}ms`);
+        if (pollMarkers) {
+          let pm0 = uread64(pollMarkers + 0x3F00n);
+          let pm1 = uread64(pollMarkers + 0x3F08n);
+          LOG(`[DIAG] mpd_fcall poll marker: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()}`);
+        }
         last_log = now;
       }
       if (typeof timeout === 'bigint') {
@@ -7907,7 +7912,7 @@
     LOG("[MPD] about to call mpd_evaluateScript (120s timeout) for pe_main...");
     let pe_selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
     let evaluateStart = Date.now();
-    mpd_fcall_internal(OBJC_MSGSEND, ctx, pe_selector, pe_main_cfstring, 0n, 0n, 0n, 0n, 0n, false, false, 120000n);
+    mpd_fcall_internal(OBJC_MSGSEND, ctx, pe_selector, pe_main_cfstring, 0n, 0n, 0n, 0n, 0n, false, false, 120000n, surface_address);
     LOG("[MPD] mpd_evaluateScript completed successfully");
     // Read initial markers
     let pe_marker0 = uread64(surface_address + 0x3F00n);
