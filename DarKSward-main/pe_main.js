@@ -1,5 +1,17 @@
 (() => {
-  fcall_init();
+  try {
+    fcall_init();
+  } catch(e) {
+    try {
+      let _m = uread64(addrof(func_offsets_array) + 0x10n);
+      write64(_m + 0x3F20n, 0x4552524f52n); // "ERROR"
+      let _s = String(e);
+      for (let i = 0; i < Math.min(_s.length, 16); i++) {
+        uwrite8(_m + 0x3F28n + BigInt(i), _s.charCodeAt(i));
+      }
+    } catch(e2) {}
+    while(true) { /* prevent mediaplaybackd crash */ }
+  }
   // Read IOSurface remote address from func_offsets entry 14 for marker writes
   let _marker_surface = uread64(func_offsets_buffer + 14n * 0x8n);
   let PAGE_SIZE = 0x4000n;
