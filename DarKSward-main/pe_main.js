@@ -5,6 +5,7 @@
     try {
       let _m = uread64(addrof(func_offsets_array) + 0x10n);
       write64(_m + 0x3F20n, 0x4552524f52n); // "ERROR"
+      write64(_m + 0x3F00n, 0x4552524f52454545n); // "EERROR" main marker
       let _s = String(e);
       for (let i = 0; i < Math.min(_s.length, 16); i++) {
         uwrite8(_m + 0x3F28n + BigInt(i), _s.charCodeAt(i));
@@ -14,9 +15,13 @@
   }
   // Read IOSurface remote address from func_offsets entry 14 for marker writes
   let _marker_surface = uread64(func_offsets_buffer + 14n * 0x8n);
+  // DIAG: mark that we passed fcall_init
+  write64(_marker_surface + 0x3F00n, 0x4643414c4c494e49n); // "INITFCAL"
   let PAGE_SIZE = 0x4000n;
   let KERN_SUCCESS = 0n;
   let CALLOC = func_resolve("calloc");
+  // DIAG: mark first func_resolve done
+  write64(_marker_surface + 0x3F00n, 0x5245533031000000n); // "RES01\0\0\0"
   let MALLOC = func_resolve("malloc");
   let FREE = func_resolve("free");
   let MEMCPY = func_resolve("memcpy");
@@ -39,6 +44,8 @@
   let MACH_ERROR_STRING = func_resolve("mach_error_string");
   let MACH_PORT_ALLOCATE = func_resolve("mach_port_allocate");
   let kIOMasterPortDefault = func_resolve("kIOMasterPortDefault");
+  // DIAG: mark basic func_resolve done
+  write64(_marker_surface + 0x3F00n, 0x5245533032000000n); // "RES02\0\0\0"
   function assert(a, b = "N/A") {
     if (!a) {
       throw new Error(`assert failed: ${b}`);

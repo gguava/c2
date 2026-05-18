@@ -7798,57 +7798,58 @@
     // Evaluate pe_diag synchronously to test fcall mechanism before nowait dispatch
     LOG("[DIAG] spawn_pe: step 10b - evaluating pe_diag (synchronous test)");
     let pe_diag_script = `(() => {
+  var _b0;
+  try { _b0 = uread64(addrof(func_offsets_array) + 0x10n); } catch(e) {}
+  if (!_b0) { try { _b0 = 0n; write64(0n, 0n); } catch(e) {} return; }
   try {
-    // Marker 0: IIFE entered
-    var _b0 = uread64(addrof(func_offsets_array) + 0x10n);
-    write64(_b0 + 0x3F00n, 0x3030303030303030n); // "0000" = entered
-    write64(_b0 + 0x3F08n, BigInt(Date.now() & 0xFFFFFFFFn));
-
+    write64(_b0 + 0x3F00n, 0x3030303030303030n);
+    write64(_b0 + 0x3F40n, 1n);
+    var _ts = Date.now();
+    write64(_b0 + 0x3F40n, 2n);
+    var _ts_bi = BigInt(String(_ts));
+    var _masked = _ts_bi & 0xFFFFFFFFn;
+    write64(_b0 + 0x3F40n, 3n);
+    write64(_b0 + 0x3F08n, _masked);
+    write64(_b0 + 0x3F40n, 4n);
+    write64(_b0 + 0x3F40n, 5n);
+    var _bi = BigInt(12345);
+    write64(_b0 + 0x3F40n, 6n);
+    write64(_b0 + 0x3F60n, _bi);
+    write64(_b0 + 0x3F40n, 7n);
+    write64(_b0 + 0x3F40n, 8n);
+    write64(_b0 + 0x3F40n, 9n);
+    write64(_b0 + 0x3F68n, _ts_bi);
+    write64(_b0 + 0x3F40n, 10n);
+    write64(_b0 + 0x3F40n, 11n);
+    write64(_b0 + 0x3F40n, 12n);
     fcall_init();
-
-    // Marker 1: fcall_init succeeded
-    var _b1 = uread64(addrof(func_offsets_array) + 0x10n);
-    write64(_b1 + 0x3F00n, 0x3131313131313131n); // "1111"
-
+    write64(_b0 + 0x3F40n, 13n);
+    write64(_b0 + 0x3F40n, 14n);
     var _diag_syslog = func_resolve("syslog");
-
-    // Marker 2: func_resolve succeeded
-    var _b2 = uread64(addrof(func_offsets_array) + 0x10n);
-    write64(_b2 + 0x3F00n, 0x3232323232323232n); // "2222"
-    write64(_b2 + 0x3F10n, BigInt(_diag_syslog & 0xFFFFFFFFn));
-
-    // Marker 3: about to write DIAG_OK
-    var _b3 = uread64(addrof(func_offsets_array) + 0x10n);
-    write64(_b3 + 0x3F00n, 0x3333333333333333n); // "3333"
-    write64(_b3 + 0x3F08n, 0x444941475f4f4b6en); // "DIAG_OK"
-    write64(_b3 + 0x3F00n, 0x444941475f4f4b6en); // "DIAG_OK" overwrite
+    write64(_b0 + 0x3F40n, 15n);
+    write64(_b0 + 0x3F00n, 0x444941475f4f4b6en);
+    write64(_b0 + 0x3F40n, 99n);
   } catch(e) {
-    // Marker E: exception caught
     try {
       var _be = uread64(addrof(func_offsets_array) + 0x10n);
-      write64(_be + 0x3F00n, 0x4545454545454545n); // "EEEE"
+      write64(_be + 0x3F00n, 0x4545454545454545n);
       var _err_str = String(e);
-      for (var _si = 0; _si < 2; _si++) {
+      for (var _si = 0; _si < 4; _si++) {
         var _chunk = 0n;
         for (var _ci = 0; _ci < 8 && _si * 8 + _ci < _err_str.length; _ci++) {
           _chunk |= BigInt(_err_str.charCodeAt(_si * 8 + _ci)) << BigInt(_ci * 8);
         }
         if (_chunk !== 0n) write64(_be + 0x3F10n + BigInt(_si) * 8n, _chunk);
       }
-    } catch(e2) {
-      // Catastrophic - can't even write error marker
-    }
-    // Read fcall_init intermediate markers from 0x3F80+ (not overwritten by pe_diag)
-    try {
-      var _fci = uread64(_be + 0x3F80n);
-      var _fcii = uread64(_be + 0x3F88n);
-      var _fciii = uread64(_be + 0x3F90n);
-      var _fciv = uread64(_be + 0x3F98n);
-      write64(_be + 0x3F20n, _fci);
-      write64(_be + 0x3F28n, _fcii);
-      write64(_be + 0x3F30n, _fciii);
-      write64(_be + 0x3F38n, _fciv);
-    } catch(e3) {}
+      var _name_str = String(e.name || "");
+      for (var _ni = 0; _ni < 2; _ni++) {
+        var _nchunk = 0n;
+        for (var _nci = 0; _nci < 8 && _ni * 8 + _nci < _name_str.length; _nci++) {
+          _nchunk |= BigInt(_name_str.charCodeAt(_ni * 8 + _nci)) << BigInt(_nci * 8);
+        }
+        if (_nchunk !== 0n) write64(_be + 0x3F50n + BigInt(_ni) * 8n, _nchunk);
+      }
+    } catch(e2) {}
   }
 })();`;
     let pe_diag_cfstr = mpd_create_cfstring(pe_diag_script);
@@ -7859,19 +7860,33 @@
       // Read back the diagnostic markers written by the script
       let diag_marker0 = mpd_read64(new_func_offsets_buffer + 0x3F00n);
       let diag_chunk0 = mpd_read64(new_func_offsets_buffer + 0x3F08n);
-      let diag_chunk1 = mpd_read64(new_func_offsets_buffer + 0x3F10n);
-      let diag_chunk2 = mpd_read64(new_func_offsets_buffer + 0x3F18n);
-      LOG(`[MPD] pe_diag markers: [0x3F00]=${diag_marker0.hex()} [0x3F08]=${diag_chunk0.hex()} [0x3F10]=${diag_chunk1.hex()} [0x3F18]=${diag_chunk2.hex()}`);
-      // Decode error text from packed chars (up to 16 chars at 0x3F10-0x3F1F)
+      let diag_step = mpd_read64(new_func_offsets_buffer + 0x3F40n);
+      let diag_bptr = mpd_read64(new_func_offsets_buffer + 0x3F48n);
+      let diag_errname0 = mpd_read64(new_func_offsets_buffer + 0x3F50n);
+      let diag_errname1 = mpd_read64(new_func_offsets_buffer + 0x3F58n);
+      LOG(`[MPD] pe_diag markers: [0x3F00]=${diag_marker0.hex()} [0x3F08]=${diag_chunk0.hex()} step=${diag_step.hex()} bptr=${diag_bptr.hex()}`);
+      let diag_bi_test = mpd_read64(new_func_offsets_buffer + 0x3F60n);
+      let diag_ts_bi = mpd_read64(new_func_offsets_buffer + 0x3F68n);
+      LOG(`[MPD] pe_diag tests: BigInt(12345)=${diag_bi_test.hex()} BigInt(Date.now())=${diag_ts_bi.hex()}`);
+      // Decode error text from packed chars (up to 32 chars at 0x3F10-0x3F2F)
       let err_text = "";
-      for (let _si = 0; _si < 2; _si++) {
-        let _chunk = _si === 0 ? diag_chunk1 : diag_chunk2;
+      for (let _si = 0; _si < 4; _si++) {
+        let _chunk = mpd_read64(new_func_offsets_buffer + 0x3F10n + BigInt(_si) * 8n);
         for (let _ci = 0; _ci < 8; _ci++) {
           let _ch = Number((_chunk >> BigInt(_ci * 8)) & 0xFFn);
           if (_ch >= 0x20 && _ch < 0x7F) err_text += String.fromCharCode(_ch);
         }
       }
-      if (err_text.length > 0) LOG(`[MPD] pe_diag error text: "${err_text}"`);
+      // Decode error name from packed chars (up to 16 chars at 0x3F50-0x3F5F)
+      let err_name = "";
+      for (let _ni = 0; _ni < 2; _ni++) {
+        let _nchunk = _ni === 0 ? diag_errname0 : diag_errname1;
+        for (let _nci = 0; _nci < 8; _nci++) {
+          let _nch = Number((_nchunk >> BigInt(_nci * 8)) & 0xFFn);
+          if (_nch >= 0x20 && _nch < 0x7F) err_name += String.fromCharCode(_nch);
+        }
+      }
+      if (err_text.length > 0) LOG(`[MPD] pe_diag error: ${err_name}: "${err_text}"`);
       // Read fcall_init intermediate markers (copied by pe_diag to 0x3F20-0x3F38)
       let fc_a = mpd_read64(new_func_offsets_buffer + 0x3F20n);
       let fc_b = mpd_read64(new_func_offsets_buffer + 0x3F28n);
@@ -7881,7 +7896,7 @@
       if (diag_marker0 == 0x444941475f4f4b6en) {
         LOG("[MPD] pe_diag: DIAG_OK - fcall_init + func_resolve + write64 all OK");
       } else {
-        LOG(`[MPD] pe_diag FAILED - ABORTING pe_main evaluation. marker=${diag_marker0.hex()} err="${err_text}"`);
+        LOG(`[MPD] pe_diag FAILED - ABORTING pe_main evaluation. marker=${diag_marker0.hex()} step=${diag_step.hex()} err="${err_name}: ${err_text}"`);
         return;
       }
     } catch(e) {
