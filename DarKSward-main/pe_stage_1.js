@@ -187,7 +187,8 @@
   };
   fcall = function (pc, ...args) {
     uwrite64(jsvm_fcall_pc, pc);
-    for (let idx = 0n; idx < BigInt(arguments.length - 1); idx++) {
+    let nargs = Math.min(arguments.length - 1, 8);
+    for (let idx = 0n; idx < BigInt(nargs); idx++) {
       uwrite64(jsvm_fcall_args + idx * 8n, arguments[idx + 1n]);
     }
     isNaN(fcall_args_wrapper);
@@ -196,7 +197,8 @@
   fcall_with_pacia = function (pc, ...args) {
     pc = pacia(pc.noPAC(), 0xc2d0n);
     uwrite64(jsvm_fcall_pc, pc);
-    for (let idx = 0n; idx < BigInt(arguments.length - 1); idx++) {
+    let nargs = Math.min(arguments.length - 1, 8);
+    for (let idx = 0n; idx < BigInt(nargs); idx++) {
       uwrite64(jsvm_fcall_args + idx * 8n, arguments[idx + 1n]);
     }
     isNaN(fcall_args_wrapper);
