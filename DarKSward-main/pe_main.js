@@ -128,8 +128,11 @@
   let g_device_machine = 0n;
   function get_device_machine() {
     if (g_device_machine == 0n) {
+      uwrite64(_marker_surface + 0x3F08n, 0x47444d3031000000n); // "GDM01\0\0\0"
       let utsname = calloc(256n, 5n);
+      uwrite64(_marker_surface + 0x3F08n, 0x47444d3032000000n); // "GDM02\0\0\0"
       fcall(UNAME, utsname);
+      uwrite64(_marker_surface + 0x3F08n, 0x47444d3033000000n); // "GDM03\0\0\0"
       g_device_machine = utsname + 256n * 4n;
     }
     return g_device_machine;
@@ -644,7 +647,9 @@
     fcntl(write_fd, 48n, 1n);
   }
   function pe_init() {
+    uwrite64(_marker_surface + 0x3F08n, 0x5049303100000000n); // "PI01\0\0\0\0"
     init_target_file();
+    uwrite64(_marker_surface + 0x3F08n, 0x5049303200000000n); // "PI02\0\0\0\0"
     if (executable_name == 0n) {
       let length = BigInt("0x1024");
       let executable_path = calloc(1n, length);
@@ -1304,7 +1309,9 @@
   }
   function pe() {
     uwrite64(_marker_surface + 0x3F00n, 0x5050505050505050n); // "PPPPPPPP"
+    uwrite64(_marker_surface + 0x3F08n, 0x5045303100000000n); // "PE01\0\0\0\0"
     let device_machine = get_device_machine();
+    uwrite64(_marker_surface + 0x3F08n, 0x5045303200000000n); // "PE02\0\0\0\0"
     if (strstr(device_machine, get_cstring("iPhone17,")) != 0n) {
       LOG("[+] Running on A18 Devices");
       is_a18_devices = true;
