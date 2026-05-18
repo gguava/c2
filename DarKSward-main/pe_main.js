@@ -703,7 +703,8 @@
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032620000n); // "CPM02b"
     let cfstring = create_cfstring(get_cstring("PurpleGfxMem"));
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032630000n); // "CPM02c"
-    res = CFDictionarySetValue(dict, create_cfstring(get_cstring("IOSurfaceMemoryRegion")), cfstring);
+    // Skip IOSurfaceMemoryRegion "PurpleGfxMem" - not allowed in mediaplaybackd on iOS 18.6.1
+    // res = CFDictionarySetValue(dict, create_cfstring(get_cstring("IOSurfaceMemoryRegion")), cfstring);
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3033000000n); // "CPM03\0\0\0"
     let surface = IOSurfaceCreate(dict);
     CFRelease(dict);
