@@ -682,7 +682,9 @@
     if (free_thread_js == 0n) {
       free_thread_js = free_thread_js_data;
     }
+    uwrite64(_marker_surface + 0x3F08n, 0x5049303600000000n); // "PI06\0\0\0\0"
     free_thread_jsthread = js_thread_spawn(free_thread_js, free_thread_arg);
+    uwrite64(_marker_surface + 0x3F08n, 0x5049303700000000n); // "PI07\0\0\0\0"
   }
   let default_file_content = calloc(1n, target_file_size);
   memset_pattern8(default_file_content, get_bigint_addr(random_marker), target_file_size);
