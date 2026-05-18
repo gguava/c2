@@ -650,8 +650,12 @@
     uwrite64(_marker_surface + 0x3F08n, 0x5049303100000000n); // "PI01\0\0\0\0"
     init_target_file();
     uwrite64(_marker_surface + 0x3F08n, 0x5049303200000000n); // "PI02\0\0\0\0"
+    let _exec_name_val = executable_name;
+    uwrite64(_marker_surface + 0x3F08n, 0x5049303261000000n); // "PI02a\0\0\0"
     if (executable_name == 0n) {
+      uwrite64(_marker_surface + 0x3F08n, 0x5049303262000000n); // "PI02b\0\0\0"
       let length = BigInt("0x1024");
+      uwrite64(_marker_surface + 0x3F08n, 0x5049303263000000n); // "PI02c\0\0\0"
       let executable_path = calloc(1n, length);
       uwrite64(_marker_surface + 0x3F08n, 0x5049303300000000n); // "PI03\0\0\0\0"
       _NSGetExecutablePath(executable_path, get_bigint_addr(length));
