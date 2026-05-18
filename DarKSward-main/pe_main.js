@@ -2182,11 +2182,7 @@ class Native {
 		a13 = this.#prepareArg(a13);
 		a14 = this.#prepareArg(a14);
 		a15 = this.#prepareArg(a15);
-		let chosen_fcall = null;
-		if(typeof fcall_with_pacia !== 'undefined')
-			chosen_fcall = fcall_with_pacia;
-		else
-			chosen_fcall = fcall;
+		let chosen_fcall = fcall;
 		const ret64 = chosen_fcall(funcSymbol, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15);
 		if (ret64 < 0xffffffffn && ret64 > -0xffffffffn)
 			return Number(ret64);
