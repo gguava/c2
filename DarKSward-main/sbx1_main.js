@@ -6795,8 +6795,9 @@
         if (pollMarkers) {
           let pm0 = uread64(pollMarkers + 0x3F00n);
           let pm1 = uread64(pollMarkers + 0x3F08n);
+          let pm1b = uread64(pollMarkers + 0x3F18n);
           let pm2 = uread64(pollMarkers + 0x3F20n);
-          LOG(`[DIAG] mpd_fcall poll marker: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} [0x3F20]=${pm2.hex()}`);
+          LOG(`[DIAG] mpd_fcall poll marker: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} [0x3F18]=${pm1b.hex()} [0x3F20]=${pm2.hex()}`);
         }
         last_log = now;
       }
@@ -7215,7 +7216,7 @@
     LOG("[MPD] spawn_pe() called");
     LOG("[DIAG] spawn_pe: step 0 - prepare PE data");
     let pe_stage1_js_data = 0n;
-    let pe_main_js_data = 0n;
+    let pe_main_chunks = [];
     let pe_post_js_data = 0n;
     if (integrated) {
       let pe_stage1_js_data_array = new Uint8Array([
@@ -7654,16 +7655,17 @@
         0x20, 0x7d, 0x0a, 0x20, 0x20, 0x7d, 0x3b, 0x0a, 0x7d, 0x29, 0x28, 0x29, 0x3b
       ]);;;
       pe_stage1_js_data = gpuCopyBuffer(read64(addrof(pe_stage1_js_data_array) + 0x10n), BigInt(pe_stage1_js_data_array.length));
-      pe_main_js_data = (function() {
-        let s = getJS('pe_main.js');
+      var pe_main_chunk_files = ['pe_main.js', 'pe_main_modules_1.js', 'pe_main_modules_2.js', 'pe_main_modules_3.js', 'pe_main_entry.js'];
+      pe_main_chunks = pe_main_chunk_files.map(function(f) {
+        let s = getJS(f);
         let utf8 = new TextEncoder().encode(s);
         let bytes = new Uint8Array(utf8.length + 1);
         bytes.set(utf8);
         return gpuCopyBuffer(read64(addrof(bytes) + 0x10n), BigInt(bytes.length));
-      })();
+      });
     } else {
       pe_stage1_js_data = g_pe_stage1_js_data;
-      pe_main_js_data = g_pe_main_js_data;
+      pe_main_chunks = [g_pe_main_js_data];
       pe_post_js_data = g_pe_post_js_data;
     }
     let pe_stage_1_cfstring = mpd_create_cfstring(pe_stage1_js_data);
@@ -7930,33 +7932,38 @@
     }
     LOG("[DIAG] spawn_pe: step 11 - increase stack limit for pe_main");
     mpd_increase_stack_limit();
-    LOG(`[MPD] DIAG: pe_main_js_data = ${pe_main_js_data.hex()}`);
-    // 本地读取 GPU 内存验证 pe_main.js 数据是否正确（不经过 mpd_read64，安全）
-    let data_head = uread64(pe_main_js_data);
-    let preview = "";
-    for (let i = 0; i < 8; i++) {
-      let b = Number((data_head >> BigInt(i * 8)) & 0xFFn);
-      if (b === 0) break;
-      preview += String.fromCharCode(b);
+    LOG(`[MPD] SPLIT-CHUNK: evaluating ${pe_main_chunks.length} chunks sequentially for pe_main...`);
+    for (let ci = 0; ci < pe_main_chunks.length; ci++) {
+      LOG(`[MPD] SPLIT-CHUNK: chunk ${ci}/${pe_main_chunks.length}...`);
+      let chunk_data = pe_main_chunks[ci];
+      // Preview chunk head
+      let chunk_head = uread64(chunk_data);
+      let preview = "";
+      for (let i = 0; i < 8; i++) {
+        let b = Number((chunk_head >> BigInt(i * 8)) & 0xFFn);
+        if (b === 0) break;
+        preview += String.fromCharCode(b);
+      }
+      LOG(`[MPD] SPLIT-CHUNK: chunk ${ci} head="${preview}"`);
+      let chunk_cfstring = mpd_create_cfstring(chunk_data);
+      let chunk_selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
+      let chunkStart = Date.now();
+      let chunk_result = mpd_fcall_internal(OBJC_MSGSEND, ctx, chunk_selector, chunk_cfstring, 0n, 0n, 0n, 0n, 0n, false, false, 120000n, surface_address);
+      let elapsed = Date.now() - chunkStart;
+      LOG(`[MPD] SPLIT-CHUNK: chunk ${ci} returned ${chunk_result.hex()} in ${elapsed}ms`);
+      if (chunk_result == 0xDEADn) {
+        LOG(`[MPD] SPLIT-CHUNK: chunk ${ci} TIMED OUT! Aborting further chunks.`);
+        break;
+      }
     }
-    LOG(`[MPD] DIAG: pe_main_js_data head: "${preview}" (raw=${data_head.hex()})`);
-    let pe_main_cfstring = mpd_create_cfstring(pe_main_js_data);
-    LOG(`[MPD] DIAG: pe_main_cfstring = ${pe_main_cfstring.hex()}`);
-    LOG("[MPD] about to call mpd_evaluateScript (120s timeout) for pe_main...");
-    let pe_selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
-    let evaluateStart = Date.now();
-    let pe_eval_result = mpd_fcall_internal(OBJC_MSGSEND, ctx, pe_selector, pe_main_cfstring, 0n, 0n, 0n, 0n, 0n, false, false, 120000n, surface_address);
-    let eval_elapsed = Date.now() - evaluateStart;
-    LOG(`[MPD] mpd_evaluateScript returned: ${pe_eval_result.hex()} in ${eval_elapsed}ms`);
-    if (pe_eval_result == 0xDEADn) {
-      LOG("[MPD] mpd_evaluateScript TIMED OUT (120s)");
-    } else if (pe_eval_result == 0n || pe_eval_result == 0x6n) {
-      LOG("[MPD] mpd_evaluateScript returned null/undefined - pe_main likely threw exception");
-    }
+    // [A] Write sbx1-side marker after all chunks evaluated
+    uwrite64(surface_address + 0x3F10n, 0x4643414c4c454e44n); // "FCALLEND"
+    LOG("[MPD] sbx1 wrote FCALLEND marker to IOSurface[0x3F10]");
     // Read IOSurface markers
     let pe_marker0 = uread64(surface_address + 0x3F00n);
     let pe_marker1 = uread64(surface_address + 0x3F08n);
-    LOG(`[MPD] pe_main IOSurface markers: [0x3F00]=${pe_marker0.hex()} [0x3F08]=${pe_marker1.hex()}`);
+    let pe_marker_sbx1 = uread64(surface_address + 0x3F10n);
+    LOG(`[MPD] pe_main IOSurface markers: [0x3F00]=${pe_marker0.hex()} [0x3F08]=${pe_marker1.hex()} [0x3F10(sbx1)]=${pe_marker_sbx1.hex()}`);
     // Also read func_offsets_buffer markers (pe_main writes there first before IOSurface)
     let fob_markers0 = mpd_read64(new_func_offsets_buffer + 0x3F00n);
     let fob_markers1 = mpd_read64(new_func_offsets_buffer + 0x3F08n);
