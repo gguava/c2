@@ -8007,7 +8007,7 @@
       let seg_local_buf = gpuCopyBuffer(read64(addrof(seg_buf_bytes) + 0x10n), BigInt(seg_buf_bytes.length));
       memcpy(surface_address + data_offset, seg_local_buf, BigInt(seg_utf8.length));
       // Page-align data_offset for next segment
-      data_offset += BigInt(seg_utf8.length + (0x1000n - BigInt(seg_utf8.length) % 0x1000n));
+      data_offset += BigInt(seg_utf8.length) + (0x1000n - BigInt(seg_utf8.length) % 0x1000n);
     }
     LOG(`[MPD] SEG-EVAL: all ${segments.length} segments written to IOSurface`);
     // Step 3: Create loader CFString that reads segments from IOSurface and eval()s each one
