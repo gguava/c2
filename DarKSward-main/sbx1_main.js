@@ -7213,8 +7213,30 @@
     return mpd_objc_msgSend(obj, selector, jscript);
   }
   function mpd_evaluateScript_long(obj, jscript, timeout_ms = 120000n) {
+    // evaluateScript runs on MPD's fcall thread, blocking all other fcall requests.
+    // So we can't poll the result via fcall while it's running.
+    // Solution: fire via nowait, then sleep (busy loop with Date.now()),
+    // then check result with a normal mpd_fcall after the sleep.
     let selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
-    return mpd_fcall_internal(OBJC_MSGSEND, obj, selector, jscript, 0n, 0n, 0n, 0n, 0n, false, false, timeout_ms, surface_address_remote);
+    mpd_objc_msgSend_nowait(obj, selector, jscript);
+    LOG(`[MPD] evaluateScript_long: fired (nowait), waiting up to ${Number(timeout_ms)}ms...`);
+
+    // Busy-wait without using fcall (which would block)
+    let start = Date.now();
+    let last_log = start;
+    while (Date.now() - start < Number(timeout_ms)) {
+      let elapsed = Date.now() - start;
+      if (elapsed - (last_log - start) > 15000) {
+        LOG(`[MPD] evaluateScript_long: still waiting... ${elapsed}ms elapsed`);
+        last_log = Date.now();
+      }
+    }
+
+    // After timeout, check if evaluateScript completed by reading IOSurface markers
+    let m0 = uread64(surface_address + 0x3F00n);
+    let m1 = uread64(surface_address + 0x3F08n);
+    LOG(`[MPD] evaluateScript_long: done waiting, markers [0x3F00]=${m0.hex()} [0x3F08]=${m1.hex()}`);
+    return 0n; // actual return value unknown (nowait), markers tell the story
   }
   function mpd_evaluateScript_nowait(obj, jscript) {
     let selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
