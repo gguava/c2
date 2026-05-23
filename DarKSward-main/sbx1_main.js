@@ -7998,11 +7998,16 @@
     // Write UTF-8 bytes to IOSurface at offset 0x40000
     let code_offset = 0x40000n;
     let code_len = BigInt(code_bytes.length);
-    // Copy bytes from Uint8Array to IOSurface
+    // Step 1: get WebContent pointer to Uint8Array data
     let code_byte_buf = addrof(code_bytes);
-    let code_data_ptr = uread64(code_byte_buf + 0x8n) + 0x10n; // TypedArray -> buffer -> data
-    memcpy(surface_address + code_offset, code_data_ptr, code_len);
-    uwrite8(surface_address + code_offset + code_len, 0n); // null terminator
+    let code_data_ptr = wc_uread64(wc_uread64(code_byte_buf + 0x8n) + 0x8n) + 0x10n;
+    // Step 2: copy to GPU address space via gpuCopyBuffer
+    let code_gpu_ptr = gpuCopyBuffer(code_data_ptr, code_len);
+    LOG(`[MPD] UTF-8 bytes copied to GPU: ptr=${code_gpu_ptr.hex()} len=${code_len}`);
+    // Step 3: write to MPD IOSurface area via mpd_memwrite
+    mpd_memwrite(surface_address_remote + code_offset, code_gpu_ptr, code_len);
+    // Write null terminator
+    uwrite8(surface_address + code_offset + code_len, 0n);
     LOG(`[MPD] pe_main.js UTF-8 written to IOSurface at 0x40000 (${code_len} bytes + null)`);
 
     // Verify first 8 bytes (should be "(() => {" in UTF-8)
@@ -8042,8 +8047,9 @@
       let mod_bytes = te.encode(chunk_code);
       let mod_len = BigInt(mod_bytes.length);
       let mod_byte_buf = addrof(mod_bytes);
-      let mod_data_ptr = uread64(mod_byte_buf + 0x8n) + 0x10n;
-      memcpy(surface_address + mod_offset, mod_data_ptr, mod_len);
+      let mod_data_ptr = wc_uread64(wc_uread64(mod_byte_buf + 0x8n) + 0x8n) + 0x10n;
+      let mod_gpu_ptr = gpuCopyBuffer(mod_data_ptr, mod_len);
+      mpd_memwrite(surface_address_remote + mod_offset, mod_gpu_ptr, mod_len);
       uwrite8(surface_address + mod_offset + mod_len, 0n);
       let mod_remote = surface_address_remote + mod_offset;
       let mod_cfstr = mpd_fcall(CFSTRINGCREATEWITHCSTRING, kCFAllocatorDefault, mod_remote, kCFStringEncodingUTF8);
