@@ -8000,14 +8000,20 @@
     // Write UTF-8 bytes to IOSurface at offset 0x40000
     let code_offset = 0x40000n;
     let code_len = BigInt(code_bytes.length);
-    // Step 1: get WebContent pointer to Uint8Array data
-    let code_byte_buf = addrof(code_bytes);
-    let code_data_ptr = wc_uread64(wc_uread64(code_byte_buf + 0x8n) + 0x8n) + 0x10n;
-    // Step 2: copy to GPU address space via gpuCopyBuffer (WebContent → GPU)
-    let code_gpu_ptr = gpuCopyBuffer(code_data_ptr, code_len);
-    LOG(`[MPD] UTF-8 bytes copied to GPU: ptr=${code_gpu_ptr.hex()} len=${code_len}`);
-    // Step 3: copy from GPU malloc to IOSurface (GPU-side memcpy, data goes to shared memory)
-    memcpy(surface_address + code_offset, code_gpu_ptr, code_len);
+    // Copy UTF-8 bytes directly into fast_scratchpad_u8 (WebContent IOSurface mapping)
+    // Then gpu_fcall(MEMCPY) to copy within GPU IOSurface mapping to target offset
+    let write_offset = 0;
+    let chunk_size = 0x40000n; // 256KB per chunk
+    while (write_offset < code_bytes.length) {
+      let sz = BigInt(Math.min(code_bytes.length - write_offset, Number(chunk_size)));
+      // Copy chunk into scratchpad TypedArray (WebContent-side IOSurface write)
+      for (let i = 0; i < Number(sz); i++) {
+        fast_scratchpad_u8[i] = code_bytes[write_offset + i];
+      }
+      // gpu_fcall to copy from scratchpad to target offset within IOSurface
+      gpu_fcall(MEMCPY, surface_address + code_offset + BigInt(write_offset), fast_scratchpad, sz);
+      write_offset += Number(sz);
+    }
     // Write null terminator
     uwrite8(surface_address + code_offset + code_len, 0n);
     LOG(`[MPD] pe_main.js UTF-8 written to IOSurface at 0x40000 (${code_len} bytes + null)`);
@@ -8048,10 +8054,16 @@
       });
       let mod_bytes = te.encode(chunk_code);
       let mod_len = BigInt(mod_bytes.length);
-      let mod_byte_buf = addrof(mod_bytes);
-      let mod_data_ptr = wc_uread64(wc_uread64(mod_byte_buf + 0x8n) + 0x8n) + 0x10n;
-      let mod_gpu_ptr = gpuCopyBuffer(mod_data_ptr, mod_len);
-      memcpy(surface_address + mod_offset, mod_gpu_ptr, mod_len);
+      // Write module UTF-8 bytes via scratchpad (same approach as pe_main)
+      let m_write_off = 0;
+      while (m_write_off < mod_bytes.length) {
+        let m_sz = BigInt(Math.min(mod_bytes.length - m_write_off, Number(chunk_size)));
+        for (let i = 0; i < Number(m_sz); i++) {
+          fast_scratchpad_u8[i] = mod_bytes[m_write_off + i];
+        }
+        gpu_fcall(MEMCPY, surface_address + mod_offset + BigInt(m_write_off), fast_scratchpad, m_sz);
+        m_write_off += Number(m_sz);
+      }
       uwrite8(surface_address + mod_offset + mod_len, 0n);
       let mod_remote = surface_address_remote + mod_offset;
       let mod_cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, mod_remote, mod_len, kCFStringEncodingUTF8, 0n);
