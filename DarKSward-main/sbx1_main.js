@@ -8059,7 +8059,7 @@
     uwrite64(surface_address + 0x3F10n, 0x4643414c4c454e44n); // "FCALLEND"
     LOG("[MPD] sbx1 wrote FCALLEND marker to IOSurface[0x3F10]");
     let pe_marker0 = uread64(surface_address + 0x3F00n);
-    let pe_marker1 = uread64(surface_address + 0x3F08n);
+    pe_marker1 = uread64(surface_address + 0x3F08n);
     let pe_marker_sbx1 = uread64(surface_address + 0x3F10n);
     LOG(`[MPD] pe_main IOSurface markers: [0x3F00]=${pe_marker0.hex()} [0x3F08]=${pe_marker1.hex()} [0x3F10(sbx1)]=${pe_marker_sbx1.hex()}`);
     let fob_markers0 = mpd_read64(new_func_offsets_buffer + 0x3F00n);
