@@ -7212,6 +7212,10 @@
     let selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
     return mpd_objc_msgSend(obj, selector, jscript);
   }
+  function mpd_evaluateScript_long(obj, jscript, timeout_ms = 120000n) {
+    let selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
+    return mpd_fcall_internal(OBJC_MSGSEND, obj, selector, jscript, 0n, 0n, 0n, 0n, 0n, false, false, timeout_ms, surface_address_remote);
+  }
   function mpd_evaluateScript_nowait(obj, jscript) {
     let selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
     return mpd_objc_msgSend_nowait(obj, selector, jscript);
@@ -8032,9 +8036,9 @@
     let cfstr_char_count = mpd_fcall(CFSTRINGGETLENGTH, pe_main_cfstr);
     LOG(`[MPD] CFStringGetLength: ${cfstr_char_count} (expect ~${full_code.length})`);
 
-    // Evaluate pe_main.js
+    // Evaluate pe_main.js (120s timeout — JSC needs time to parse 297KB)
     let ev_start = Date.now();
-    let ev_result = mpd_evaluateScript(ctx, pe_main_cfstr);
+    let ev_result = mpd_evaluateScript_long(ctx, pe_main_cfstr, 120000n);
     let ev_elapsed = Date.now() - ev_start;
     LOG(`[MPD] pe_main.js evaluateScript: result=${ev_result.hex()} in ${ev_elapsed}ms`);
 
@@ -8070,7 +8074,7 @@
       let mod_len_check = mpd_fcall(CFSTRINGGETLENGTH, mod_cfstr);
       LOG(`[MPD] DIRECT-EVAL: file ${fi} (${pe_main_files[fi]}) ${chunk_code.length} chars, UTF-8=${mod_bytes.length} bytes, CFStrLen=${mod_len_check}`);
       let evStart2 = Date.now();
-      let ev_result2 = mpd_evaluateScript(ctx, mod_cfstr);
+      let ev_result2 = mpd_evaluateScript_long(ctx, mod_cfstr, 120000n);
       let evElapsed2 = Date.now() - evStart2;
       LOG(`[MPD] DIRECT-EVAL: file ${fi} returned ${ev_result2.hex()} in ${evElapsed2}ms`);
       mod_offset += mod_len + 0x1000n;
