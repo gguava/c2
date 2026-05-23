@@ -7955,122 +7955,64 @@
     }
     LOG("[DIAG] spawn_pe: step 11 - increase stack limit for pe_main");
     mpd_increase_stack_limit();
-    // === IOSurface Loader Approach ===
-    // SEG-EVAL: Split pe_main into segments, write to IOSurface, eval each segment separately
-    LOG("[MPD] SEG-EVAL: preparing segmented pe_main data for IOSurface...");
-    // Step 1: Split pe_main code at statement boundaries for segmented eval
-    let pe_main_code = pe_main_combined;
-    let segments = [];
-    let SEGMENT_TARGET = 30000; // ~30KB target per segment
-    let seg_pos = 0;
-    while (seg_pos < pe_main_code.length) {
-      let end = Math.min(seg_pos + SEGMENT_TARGET, pe_main_code.length);
-      if (end < pe_main_code.length) {
-        // Find next statement boundary after target size
-        // Look for }; or }\n or ;\n patterns
-        let searchStart = end;
-        let searchEnd = Math.min(end + 2000, pe_main_code.length); // look up to 2KB ahead
-        let slice = pe_main_code.substring(searchStart, searchEnd);
-        let boundaryIdx = -1;
-        // Priority: }; then }\n then ;\n
-        for (let pat of ['};', '}\n', ';\n']) {
-          let idx = slice.indexOf(pat);
-          if (idx !== -1) {
-            boundaryIdx = idx + pat.length;
+    // === Direct evaluateScript approach ===
+    // Skip IOSurface loader; call mpd_evaluateScript for each file directly
+    LOG("[MPD] DIRECT-EVAL: loading pe_main files via evaluateScript...");
+    let pe_main_files = ['pe_main.js', 'pe_main_modules_1.js', 'pe_main_modules_2.js', 'pe_main_modules_3.js', 'pe_main_entry.js'];
+    let ev_sel = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
+    for (let fi = 0; fi < pe_main_files.length; fi++) {
+      let chunk_code = getJS(pe_main_files[fi]).replace(/[^\x00-\x7f]/g, function(c) {
+        if (c === '—') return '--';
+        return '?';
+      });
+      LOG(`[MPD] DIRECT-EVAL: file ${fi} (${pe_main_files[fi]}) ${chunk_code.length} chars`);
+      let cfstr = mpd_create_cfstring(chunk_code);
+      let evStart = Date.now();
+      let ev_result = mpd_fcall_internal(OBJC_MSGSEND, ctx, ev_sel, cfstr, 0n, 0n, 0n, 0n, 0n, false, false, 30000n, surface_address);
+      let evElapsed = Date.now() - evStart;
+      if (ev_result == 0xDEADn) {
+        LOG(`[MPD] DIRECT-EVAL: file ${fi} TIMED OUT (${evElapsed}ms) — likely too large for evaluateScript`);
+        // For pe_main.js (298KB), evaluateScript hangs. Try splitting it.
+        if (fi === 0 && chunk_code.length > 150000) {
+          LOG(`[MPD] DIRECT-EVAL: splitting pe_main.js into halves...`);
+          let mid = chunk_code.length >> 1;
+          // Find a safe split point (newline)
+          while (mid < chunk_code.length && chunk_code[mid] !== '\n') mid++;
+          let half1 = chunk_code.substring(0, mid);
+          let half2 = chunk_code.substring(mid);
+          LOG(`[MPD] DIRECT-EVAL: half1=${half1.length} half2=${half2.length}`);
+          // Evaluate first half wrapped in a scope
+          let cf1 = mpd_create_cfstring(half1);
+          let r1 = mpd_fcall_internal(OBJC_MSGSEND, ctx, ev_sel, cf1, 0n, 0n, 0n, 0n, 0n, false, false, 30000n, surface_address);
+          let t1 = Date.now() - evStart;
+          LOG(`[MPD] DIRECT-EVAL: half1 returned ${r1.hex()} in ${t1}ms`);
+          if (r1 == 0xDEADn) {
+            LOG(`[MPD] DIRECT-EVAL: half1 TIMED OUT — trying IOSurface eval fallback`);
+            // Fall back to IOSurface eval for this chunk
+            break;
+          }
+          // Evaluate second half
+          let cf2 = mpd_create_cfstring(half2);
+          let ev2Start = Date.now();
+          let r2 = mpd_fcall_internal(OBJC_MSGSEND, ctx, ev_sel, cf2, 0n, 0n, 0n, 0n, 0n, false, false, 30000n, surface_address);
+          let t2 = Date.now() - ev2Start;
+          LOG(`[MPD] DIRECT-EVAL: half2 returned ${r2.hex()} in ${t2}ms`);
+          if (r2 == 0xDEADn) {
+            LOG(`[MPD] DIRECT-EVAL: half2 TIMED OUT`);
             break;
           }
         }
-        if (boundaryIdx !== -1) {
-          end = searchStart + boundaryIdx;
-        }
-        // else: just cut at target size (will still try eval)
+        continue;
       }
-      segments.push(pe_main_code.substring(seg_pos, end));
-      seg_pos = end;
+      LOG(`[MPD] DIRECT-EVAL: file ${fi} returned ${ev_result.hex()} in ${evElapsed}ms`);
     }
-    LOG(`[MPD] SEG-EVAL: split into ${segments.length} segments`);
-    // Step 2: Write segment metadata and data to IOSurface
-    // Header at 0x3800: segment count, then per-segment (length, offset) pairs
-    // Data starts at 0x4000
-    let data_offset = 0x4000n; // start data after header
-    let header_ptr = surface_address + 0x3800n; // header area
-    uwrite64(header_ptr, BigInt(segments.length)); // segment count
-    for (let si = 0; si < segments.length; si++) {
-      let seg_utf8 = new TextEncoder().encode(segments[si]);
-      // Write segment length to header
-      uwrite64(header_ptr + 8n + BigInt(si) * 16n, BigInt(seg_utf8.length));
-      // Write segment data offset to header
-      uwrite64(header_ptr + 16n + BigInt(si) * 16n, data_offset);
-      // Write segment data to IOSurface via local buffer + memcpy
-      let seg_buf_bytes = new Uint8Array(seg_utf8.length + 1);
-      seg_buf_bytes.set(seg_utf8);
-      let seg_local_buf = gpuCopyBuffer(read64(addrof(seg_buf_bytes) + 0x10n), BigInt(seg_buf_bytes.length));
-      memcpy(surface_address + data_offset, seg_local_buf, BigInt(seg_utf8.length));
-      // Page-align data_offset for next segment
-      data_offset += BigInt(seg_utf8.length) + (0x1000n - BigInt(seg_utf8.length) % 0x1000n);
-    }
-    LOG(`[MPD] SEG-EVAL: all ${segments.length} segments written to IOSurface`);
-    // Step 3: Create loader CFString that reads segments from IOSurface and eval()s each one
-    let loader_script = `(function() {
-  var _fob = 0n;
-  try { _fob = uread64(addrof(func_offsets_array) + 0x10n); } catch(e) {}
-  var _surf = 0n;
-  try { _surf = uread64(_fob + 14n * 0x8n); } catch(e) {}
-  if (!_surf) return;
-  try { write64(_surf + 0x3F00n, 0x5345473130303030n); } catch(e) {} // SEG1000
-  var _hdr = _surf + 0x3800n;
-  var n_seg = Number(uread64(_hdr));
-  for (var si = 0; si < n_seg; si++) {
-    var seg_len = Number(uread64(_hdr + 8n + BigInt(si) * 16n));
-    var seg_off = uread64(_hdr + 16n + BigInt(si) * 16n);
-    // Read segment from IOSurface directly using uread64 (8 bytes at a time)
-    var code = "";
-    for (var j = 0n; j < BigInt(seg_len); j += 8n) {
-      var val = uread64(_surf + seg_off + j);
-      for (var k = 0n; k < 8n; k++) {
-        var b = Number((val >> (k * 8n)) & 0xFFn);
-        if (b === 0) continue; // skip null bytes (padding)
-        code += String.fromCharCode(b);
-      }
-    }
-    try {
-      eval(code);
-    } catch(e) {
-      try { write64(_surf + 0x3F00n, 0x4552524f52454545n); } catch(e2) {} // EERROR
-      // Write error info: which segment failed
-      try { uwrite8(_surf + 0x3F20n, Number(si)); } catch(e3) {}
-      var _s = String(e).substring(0, 32);
-      for (var i = 0; i < _s.length; i++) {
-        uwrite8(_surf + 0x3F28n + BigInt(i), _s.charCodeAt(i));
-      }
-      return;
-    }
-    // Progress marker
-    try { write64(_surf + 0x3F08n, BigInt(si + 1)); } catch(e) {}
-  }
-  try { write64(_surf + 0x3F00n, 0x534547444f4e45n); } catch(e) {} // SEGDONE
-})();
-`;
-    let loader_cfstring = mpd_create_cfstring(loader_script);
-    LOG("[MPD] SEG-EVAL: loader CFString created, size=" + loader_script.length);
-    // Step 3: Evaluate the loader script via mpd_fcall_internal with 120s timeout
-    let loader_selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
-    let loaderStart = Date.now();
-    let loader_result = mpd_fcall_internal(OBJC_MSGSEND, ctx, loader_selector, loader_cfstring, 0n, 0n, 0n, 0n, 0n, false, false, 120000n, surface_address);
-    let loaderElapsed = Date.now() - loaderStart;
-    LOG("[MPD] SEG-EVAL: loader returned " + loader_result.hex() + " in " + loaderElapsed + "ms");
-    if (loader_result == 0xDEADn) {
-      LOG("[MPD] SEG-EVAL: TIMED OUT!");
-    }
-    // [A] Write sbx1-side marker after all chunks evaluated
+    // After direct evaluateScript, read IOSurface markers from pe_main execution
     uwrite64(surface_address + 0x3F10n, 0x4643414c4c454e44n); // "FCALLEND"
     LOG("[MPD] sbx1 wrote FCALLEND marker to IOSurface[0x3F10]");
-    // Read IOSurface markers
     let pe_marker0 = uread64(surface_address + 0x3F00n);
     let pe_marker1 = uread64(surface_address + 0x3F08n);
     let pe_marker_sbx1 = uread64(surface_address + 0x3F10n);
     LOG(`[MPD] pe_main IOSurface markers: [0x3F00]=${pe_marker0.hex()} [0x3F08]=${pe_marker1.hex()} [0x3F10(sbx1)]=${pe_marker_sbx1.hex()}`);
-    // Also read func_offsets_buffer markers (pe_main writes there first before IOSurface)
     let fob_markers0 = mpd_read64(new_func_offsets_buffer + 0x3F00n);
     let fob_markers1 = mpd_read64(new_func_offsets_buffer + 0x3F08n);
     LOG(`[MPD] pe_main func_offsets markers: [0x3F00]=${fob_markers0.hex()} [0x3F08]=${fob_markers1.hex()}`);
@@ -8085,7 +8027,7 @@
         while (Date.now() - pollStart < 10000) { /* sleep 10s */ }
         let pm0 = uread64(surface_address + 0x3F00n);
         let pm1 = uread64(surface_address + 0x3F08n);
-        let elapsed = Date.now() - loaderStart;
+        let elapsed = Date.now() - evStart;
         LOG(`[MPD] poll ${poll*10}s: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} elapsed=${elapsed}ms`);
         if (pm0 === 0x4343434343434343n || pm0 === 0x4444444444444444n || pm0 === 0x4c4f414445523300n || pm0 === 0x534547444f4e45n) {
           LOG("[MPD] Bundle/eval complete detected at offset 0x3F00, stopping poll");
@@ -8107,7 +8049,7 @@
       // Read error details from IOSurface
       let err_seg = uread64(surface_address + 0x3F20n);
       let err_str_bytes = [];
-      for (let ei = 0n; ei < 32n; ei++) {
+      for (let ei = 0n; ei < 48n; ei++) {
         let b = uread8(surface_address + 0x3F28n + ei);
         if (b === 0n) break;
         err_str_bytes.push(Number(b));
