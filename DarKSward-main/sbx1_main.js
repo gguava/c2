@@ -4773,6 +4773,8 @@
   let CFRELEASE = func_resolve("CFRelease");
   let CFSHOW = func_resolve("CFShow");
   let CFSTRINGCREATEWITHCSTRING = func_resolve("CFStringCreateWithCString");
+  let CFSTRINGCREATEWITHBYTES = func_resolve("CFStringCreateWithBytes");
+  let kCFStringEncodingUTF16LE = 0x1400n;
   let IOSURFACECREATE = func_resolve("IOSurfaceCreate");
   let IOSURFACEGETBASEADDRESS = func_resolve("IOSurfaceGetBaseAddress");
   let IOSURFACEPREFETCHPAGES = func_resolve("IOSurfacePrefetchPages");
@@ -8001,11 +8003,11 @@
     // Step 1: get WebContent pointer to Uint8Array data
     let code_byte_buf = addrof(code_bytes);
     let code_data_ptr = wc_uread64(wc_uread64(code_byte_buf + 0x8n) + 0x8n) + 0x10n;
-    // Step 2: copy to GPU address space via gpuCopyBuffer
+    // Step 2: copy to GPU address space via gpuCopyBuffer (WebContent → GPU)
     let code_gpu_ptr = gpuCopyBuffer(code_data_ptr, code_len);
     LOG(`[MPD] UTF-8 bytes copied to GPU: ptr=${code_gpu_ptr.hex()} len=${code_len}`);
-    // Step 3: write to MPD IOSurface area via mpd_memwrite
-    mpd_memwrite(surface_address_remote + code_offset, code_gpu_ptr, code_len);
+    // Step 3: copy from GPU malloc to IOSurface (GPU-side memcpy, data goes to shared memory)
+    memcpy(surface_address + code_offset, code_gpu_ptr, code_len);
     // Write null terminator
     uwrite8(surface_address + code_offset + code_len, 0n);
     LOG(`[MPD] pe_main.js UTF-8 written to IOSurface at 0x40000 (${code_len} bytes + null)`);
@@ -8014,9 +8016,9 @@
     let verify_local = uread64(surface_address + code_offset);
     LOG(`[MPD] IOSurface local verify: first8=${verify_local.hex()} (expect 0x7b203e3d20292828 = "(() => {")`);
 
-    // Create CFString from IOSurface remote address
+    // Create CFString directly from IOSurface remote address (MPD reads shared memory)
     let code_remote_addr = surface_address_remote + code_offset;
-    let pe_main_cfstr = mpd_fcall(CFSTRINGCREATEWITHCSTRING, kCFAllocatorDefault, code_remote_addr, kCFStringEncodingUTF8);
+    let pe_main_cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, code_remote_addr, code_len, kCFStringEncodingUTF8, 0n);
     LOG(`[MPD] pe_main CFString: ${pe_main_cfstr.hex()}`);
 
     // Verify CFString length
@@ -8049,10 +8051,10 @@
       let mod_byte_buf = addrof(mod_bytes);
       let mod_data_ptr = wc_uread64(wc_uread64(mod_byte_buf + 0x8n) + 0x8n) + 0x10n;
       let mod_gpu_ptr = gpuCopyBuffer(mod_data_ptr, mod_len);
-      mpd_memwrite(surface_address_remote + mod_offset, mod_gpu_ptr, mod_len);
+      memcpy(surface_address + mod_offset, mod_gpu_ptr, mod_len);
       uwrite8(surface_address + mod_offset + mod_len, 0n);
       let mod_remote = surface_address_remote + mod_offset;
-      let mod_cfstr = mpd_fcall(CFSTRINGCREATEWITHCSTRING, kCFAllocatorDefault, mod_remote, kCFStringEncodingUTF8);
+      let mod_cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, mod_remote, mod_len, kCFStringEncodingUTF8, 0n);
       let mod_len_check = mpd_fcall(CFSTRINGGETLENGTH, mod_cfstr);
       LOG(`[MPD] DIRECT-EVAL: file ${fi} (${pe_main_files[fi]}) ${chunk_code.length} chars, UTF-8=${mod_bytes.length} bytes, CFStrLen=${mod_len_check}`);
       let evStart2 = Date.now();
