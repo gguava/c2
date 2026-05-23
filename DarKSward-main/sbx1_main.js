@@ -7955,56 +7955,105 @@
     }
     LOG("[DIAG] spawn_pe: step 11 - increase stack limit for pe_main");
     mpd_increase_stack_limit();
+    // === Scope diagnostic: mimic pe_main's first lines exactly ===
+    LOG("[MPD] PEAINT-DIAG: testing pe_main's early path...");
+    let peaint_diag = `(() => {
+  var _r0=0n,_r1=0n,_r2=0n,_r3=0n;
+  try{_r0=uread64(addrof(func_offsets_array)+0x10n);}catch(e){}
+  try{_r1=uread64(_r0+14n*0x8n);}catch(e){}
+  try{write64(_r1+0x3FC0n,0x504541494e540000n);_r2=1n;}catch(e){}
+  try{write64(_r0+0x3FC0n,0x504541494e540000n);_r3=1n;}catch(e){}
+  try{write64(_r0+0x3F00n,BigInt(_r2)*10n+BigInt(_r3));}catch(e){}
+})();`;
+    let peaint_cfstr = mpd_create_cfstring(peaint_diag);
+    mpd_evaluateScript(ctx, peaint_cfstr);
+    let peaint_buf0 = mpd_read64(new_func_offsets_buffer + 0x3F00n);
+    let peaint_buf_fc = mpd_read64(new_func_offsets_buffer + 0x3FC0n);
+    let peaint_ios = uread64(surface_address + 0x3FC0n);
+    LOG(`[MPD] PEAINT-DIAG: fob[0x3F00]=${peaint_buf0.hex()} fob[0x3FC0]=${peaint_buf_fc.hex()} ios[0x3FC0]=${peaint_ios.hex()}`);
+    LOG(`[MPD] PEAINT-DIAG: _r0(buf)=ok _r1(surface)=? ios_write=${peaint_ios===0x504541494e540000n?'OK':'FAIL'} fob_write=${peaint_buf_fc===0x504541494e540000n?'OK':'FAIL'}`);
     // === Direct evaluateScript approach ===
-    // Skip IOSurface loader; call mpd_evaluateScript for each file directly
-    LOG("[MPD] DIRECT-EVAL: loading pe_main files via evaluateScript...");
-    let pe_main_files = ['pe_main.js', 'pe_main_modules_1.js', 'pe_main_modules_2.js', 'pe_main_modules_3.js', 'pe_main_entry.js'];
-    let ev_sel = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
+    // ROOT CAUSE: get_cstring() returns UTF-16 encoded data, NOT UTF-8!
+    // IOSurface local verify showed: 0x28 0x00 0x28 0x00 0x29 0x00 0x20 0x00
+    // = "(" "\0" "(" "\0" ")" "\0" " " "\0" — that's UTF-16LE!
+    // CFStringCreateWithCString with kCFStringEncodingUTF8 sees null bytes
+    // and truncates at the first \0, giving CFStringGetLength=1.
+    //
+    // FIX: Convert JS string to UTF-8 manually, then write to IOSurface.
+    LOG("[MPD] IIFE-TEST: can evaluateScript execute an IIFE that writes to IOSurface?");
+    let iife_test_code = `(() => { var _b=0n,_s=0n; try{_b=uread64(addrof(func_offsets_array)+0x10n);}catch(e){} try{_s=uread64(_b+14n*0x8n);}catch(e){} try{write64(_s+0x3F80n,0x4949464500000000n);}catch(e){} })();`;
+    mpd_evaluateScript(ctx, mpd_create_cfstring(iife_test_code));
+    let iife_test_ios = uread64(surface_address + 0x3F80n);
+    LOG(`[MPD] IIFE-TEST: ios[0x3F80]=${iife_test_ios.hex()} (expect 0x49494645 = IIFE)`);
+
+    // Convert pe_main.js to UTF-8 using TextEncoder, write bytes directly to IOSurface
+    let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
+    LOG(`[MPD] pe_main.js full size: ${full_code.length} chars`);
+
+    // Use TextEncoder to get proper UTF-8 bytes
+    let te = new TextEncoder();
+    let code_bytes = te.encode(full_code);
+    LOG(`[MPD] UTF-8 encoded: ${code_bytes.length} bytes`);
+
+    // Write UTF-8 bytes to IOSurface at offset 0x40000
+    let code_offset = 0x40000n;
+    let code_len = BigInt(code_bytes.length);
+    // Copy bytes from Uint8Array to IOSurface
+    let code_byte_buf = addrof(code_bytes);
+    let code_data_ptr = uread64(code_byte_buf + 0x8n) + 0x10n; // TypedArray -> buffer -> data
+    memcpy(surface_address + code_offset, code_data_ptr, code_len);
+    uwrite8(surface_address + code_offset + code_len, 0n); // null terminator
+    LOG(`[MPD] pe_main.js UTF-8 written to IOSurface at 0x40000 (${code_len} bytes + null)`);
+
+    // Verify first 8 bytes (should be "(() => {" in UTF-8)
+    let verify_local = uread64(surface_address + code_offset);
+    LOG(`[MPD] IOSurface local verify: first8=${verify_local.hex()} (expect 0x7b203e3d20292828 = "(() => {")`);
+
+    // Create CFString from IOSurface remote address
+    let code_remote_addr = surface_address_remote + code_offset;
+    let pe_main_cfstr = mpd_fcall(CFSTRINGCREATEWITHCSTRING, kCFAllocatorDefault, code_remote_addr, kCFStringEncodingUTF8);
+    LOG(`[MPD] pe_main CFString: ${pe_main_cfstr.hex()}`);
+
+    // Verify CFString length
+    let CFSTRINGGETLENGTH = func_resolve("CFStringGetLength");
+    let cfstr_char_count = mpd_fcall(CFSTRINGGETLENGTH, pe_main_cfstr);
+    LOG(`[MPD] CFStringGetLength: ${cfstr_char_count} (expect ~${full_code.length})`);
+
+    // Evaluate pe_main.js
+    let ev_start = Date.now();
+    let ev_result = mpd_evaluateScript(ctx, pe_main_cfstr);
+    let ev_elapsed = Date.now() - ev_start;
+    LOG(`[MPD] pe_main.js evaluateScript: result=${ev_result.hex()} in ${ev_elapsed}ms`);
+
+    // Check pe_main markers
+    let pe_marker = uread64(surface_address + 0x3F00n);
+    let pe_marker1 = uread64(surface_address + 0x3F08n);
+    LOG(`[MPD] pe_main IOSurface: [0x3F00]=${pe_marker.hex()} [0x3F08]=${pe_marker1.hex()}`);
+
+    // Load modules via same IOSurface approach
+    LOG("[MPD] DIRECT-EVAL: loading pe_main modules via evaluateScript...");
+    let pe_main_files = ['pe_main_modules_1.js', 'pe_main_modules_2.js', 'pe_main_modules_3.js', 'pe_main_entry.js'];
+    let mod_offset = code_offset + code_len + 0x1000n; // leave some gap
     for (let fi = 0; fi < pe_main_files.length; fi++) {
       let chunk_code = getJS(pe_main_files[fi]).replace(/[^\x00-\x7f]/g, function(c) {
         if (c === '—') return '--';
         return '?';
       });
-      LOG(`[MPD] DIRECT-EVAL: file ${fi} (${pe_main_files[fi]}) ${chunk_code.length} chars`);
-      let cfstr = mpd_create_cfstring(chunk_code);
-      let evStart = Date.now();
-      let ev_result = mpd_fcall_internal(OBJC_MSGSEND, ctx, ev_sel, cfstr, 0n, 0n, 0n, 0n, 0n, false, false, 30000n, surface_address);
-      let evElapsed = Date.now() - evStart;
-      if (ev_result == 0xDEADn) {
-        LOG(`[MPD] DIRECT-EVAL: file ${fi} TIMED OUT (${evElapsed}ms) — likely too large for evaluateScript`);
-        // For pe_main.js (298KB), evaluateScript hangs. Try splitting it.
-        if (fi === 0 && chunk_code.length > 150000) {
-          LOG(`[MPD] DIRECT-EVAL: splitting pe_main.js into halves...`);
-          let mid = chunk_code.length >> 1;
-          // Find a safe split point (newline)
-          while (mid < chunk_code.length && chunk_code[mid] !== '\n') mid++;
-          let half1 = chunk_code.substring(0, mid);
-          let half2 = chunk_code.substring(mid);
-          LOG(`[MPD] DIRECT-EVAL: half1=${half1.length} half2=${half2.length}`);
-          // Evaluate first half wrapped in a scope
-          let cf1 = mpd_create_cfstring(half1);
-          let r1 = mpd_fcall_internal(OBJC_MSGSEND, ctx, ev_sel, cf1, 0n, 0n, 0n, 0n, 0n, false, false, 30000n, surface_address);
-          let t1 = Date.now() - evStart;
-          LOG(`[MPD] DIRECT-EVAL: half1 returned ${r1.hex()} in ${t1}ms`);
-          if (r1 == 0xDEADn) {
-            LOG(`[MPD] DIRECT-EVAL: half1 TIMED OUT — trying IOSurface eval fallback`);
-            // Fall back to IOSurface eval for this chunk
-            break;
-          }
-          // Evaluate second half
-          let cf2 = mpd_create_cfstring(half2);
-          let ev2Start = Date.now();
-          let r2 = mpd_fcall_internal(OBJC_MSGSEND, ctx, ev_sel, cf2, 0n, 0n, 0n, 0n, 0n, false, false, 30000n, surface_address);
-          let t2 = Date.now() - ev2Start;
-          LOG(`[MPD] DIRECT-EVAL: half2 returned ${r2.hex()} in ${t2}ms`);
-          if (r2 == 0xDEADn) {
-            LOG(`[MPD] DIRECT-EVAL: half2 TIMED OUT`);
-            break;
-          }
-        }
-        continue;
-      }
-      LOG(`[MPD] DIRECT-EVAL: file ${fi} returned ${ev_result.hex()} in ${evElapsed}ms`);
+      let mod_bytes = te.encode(chunk_code);
+      let mod_len = BigInt(mod_bytes.length);
+      let mod_byte_buf = addrof(mod_bytes);
+      let mod_data_ptr = uread64(mod_byte_buf + 0x8n) + 0x10n;
+      memcpy(surface_address + mod_offset, mod_data_ptr, mod_len);
+      uwrite8(surface_address + mod_offset + mod_len, 0n);
+      let mod_remote = surface_address_remote + mod_offset;
+      let mod_cfstr = mpd_fcall(CFSTRINGCREATEWITHCSTRING, kCFAllocatorDefault, mod_remote, kCFStringEncodingUTF8);
+      let mod_len_check = mpd_fcall(CFSTRINGGETLENGTH, mod_cfstr);
+      LOG(`[MPD] DIRECT-EVAL: file ${fi} (${pe_main_files[fi]}) ${chunk_code.length} chars, UTF-8=${mod_bytes.length} bytes, CFStrLen=${mod_len_check}`);
+      let evStart2 = Date.now();
+      let ev_result2 = mpd_evaluateScript(ctx, mod_cfstr);
+      let evElapsed2 = Date.now() - evStart2;
+      LOG(`[MPD] DIRECT-EVAL: file ${fi} returned ${ev_result2.hex()} in ${evElapsed2}ms`);
+      mod_offset += mod_len + 0x1000n;
     }
     // After direct evaluateScript, read IOSurface markers from pe_main execution
     uwrite64(surface_address + 0x3F10n, 0x4643414c4c454e44n); // "FCALLEND"
