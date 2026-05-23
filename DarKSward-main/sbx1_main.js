@@ -8018,19 +8018,18 @@
     let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
     LOG(`[MPD] pe_main.js raw size: ${full_code.length} chars`);
     // Strip IIFE wrapper to enable JSC lazy compilation (function declarations → top-level)
-    if (full_code.startsWith('(() => {\n')) { full_code = full_code.substring(9); }
-    if (full_code.endsWith('\n})();')) { full_code = full_code.substring(0, full_code.length - 6); }
+    function strip_iife(code) {
+      let s = code;
+      if (s.startsWith('(() => {\n')) { s = s.substring(9); }
+      s = s.replace(/\n\}\)\(\);\s*$/, '');
+      return s;
+    }
+    full_code = strip_iife(full_code);
     LOG(`[MPD] pe_main.js after IIFE strip: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript approach ---
     // After stripping IIFE, JSC lazy-compiles function declarations → fast parse
     // Loading order: modules FIRST (synchronous), then pe_main (nowait+poll), then entry (sync)
-    function strip_iife(code) {
-      let s = code;
-      if (s.startsWith('(() => {\n')) { s = s.substring(9); }
-      if (s.endsWith('\n})();')) { s = s.substring(0, s.length - 6); }
-      return s;
-    }
     function split_module_segments(code, maxBytes) {
       let lines = code.split('\n');
       let segs = [];
