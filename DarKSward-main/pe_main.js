@@ -794,11 +794,12 @@
   let _ft_target_bs = uread64(addrof(_ft_target) + 0x10n) + 0x10n;
   let _ft_offset_bs = uread64(addrof(_ft_offset) + 0x10n) + 0x10n;
 
-  // Point backing stores to shared memory locations (one-time setup)
-  uwrite64(_mt_sync_bs, race_sync_ptr);       // _mt_sync[0] reads race_sync_ptr
-  uwrite64(_ft_go_bs, go_sync_ptr);           // _ft_go[0] reads go_sync_ptr
-  uwrite64(_ft_target_bs, target_object_sync_ptr); // _ft_target[0] reads target_object
-  uwrite64(_ft_offset_bs, target_object_offset_sync_ptr);
+  // Point backing stores to shared memory (one-time setup)
+  // Use write64 (control_array) — free_thread uses control_array_8, no conflict
+  write64(_mt_sync_bs, race_sync_ptr);       // _mt_sync[0] reads race_sync_ptr
+  write64(_ft_go_bs, go_sync_ptr);           // _ft_go[0] reads go_sync_ptr
+  write64(_ft_target_bs, target_object_sync_ptr);
+  write64(_ft_offset_bs, target_object_offset_sync_ptr);
 
   function mt_poll_zero(_ignored) {
     // Read race_sync_ptr via Float64Array — no type confusion, no shared state
