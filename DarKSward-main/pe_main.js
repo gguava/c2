@@ -636,8 +636,11 @@
     let threads = uread64(m_threadGroup);
     uwrite64(threads + 0x20n, 0x0n);
   }
+  write64(_marker_surface + 0x3F00n, 0x4449534743000000n); // "DISGC\0\0\0"
   disable_gc();
+  write64(_marker_surface + 0x3F00n, 0x41524d4743000000n); // "ARMGC\0\0\0"
   disarm_gc();
+  write64(_marker_surface + 0x3F00n, 0x4743444f4e450000n); // "GCDONE\0\0"
   // enable_gc() removed: GC must stay disabled to prevent heap compaction
   // from invalidating the control_array_8 -> rw_array_8 type confusion.
   let executable_name = 0n;
@@ -647,6 +650,7 @@
   let oob_offset = 0x100n;
   let oob_size = 0xf00n;
   let n_of_oob_pages = 2n;
+  write64(_marker_surface + 0x3F00n, 0x564152534f4b0000n); // "VARSOK\0\0"
   let pc_address = new_bigint();
   let pc_size = 0n;
   let pc_object = new_bigint();
