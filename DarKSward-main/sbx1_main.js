@@ -8133,7 +8133,7 @@
       let elapsed = Date.now() - poll_start;
       // Log every 10s or when marker changes
       if (elapsed - (last_log_time - poll_start) > 10000 || pm0 !== pe_marker0) {
-        LOG(`[MPD] pe_main poll ${elapsed}ms: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()}`);
+        LOG(`[MPD] pe_main poll ${elapsed}ms: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} d2=${uread64(surface_address + 0x3F48n).hex()}`);
         pe_marker0 = pm0;
         pe_marker1 = pm1;
         last_log_time = Date.now();
@@ -8153,7 +8153,7 @@
     }
     pe_marker0 = uread64(surface_address + 0x3F00n);
     pe_marker1 = uread64(surface_address + 0x3F08n);
-    LOG(`[MPD] pe_main final: [0x3F00]=${pe_marker0.hex()} [0x3F08]=${pe_marker1.hex()} elapsed=${Date.now()-poll_start}ms`);
+    LOG(`[MPD] pe_main final: [0x3F00]=${pe_marker0.hex()} [0x3F08]=${pe_marker1.hex()} d2=${uread64(surface_address + 0x3F48n).hex()} elapsed=${Date.now()-poll_start}ms`);
 
     // Step 3: Load entry (synchronous, after pe_main completes)
     LOG("[MPD] SEG-EVAL: loading pe_main_entry...");
