@@ -782,16 +782,16 @@
     uwrite64(free_target_size_sync_ptr, free_target_size);
     uwrite64(free_thread_start_ptr, 1n);
     uwrite64(go_sync_ptr, 1n);
+    write64(free_thread_arg + 0x40n, 1n); // init sync variable for thread-safe polling
     uwrite64(_marker_surface + 0x3F08n, 0x4950573033000000n); // "IPW03\0\0\0" — after free thread signaled
   }
   // Thread-safe sync: shared memory at free_thread_arg + 0x40n
-  // free_thread writes 0n to signal, main thread polls via read64 (control_array, no conflict)
-  write64(free_thread_arg + 0x40n, 1n); // init sync = 1
+  // Initialized inside initialize_physical_read_write (free_thread_arg not ready yet)
   function mt_poll_zero(_ignored) {
     while (read64(free_thread_arg + 0x40n) != 0n) {}
   }
   function mt_signal_done() {
-    write64(free_thread_arg + 0x40n, 1n); // reset for next iteration
+    write64(free_thread_arg + 0x40n, 1n);
   }
   let iov = calloc(1n, 0x10n);
   let highiest_success_idx = 0n;
