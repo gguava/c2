@@ -507,19 +507,25 @@
     if (last) {
       initial_control_stack -= 0x10n;
     }
+    uwrite64(_marker_surface + 0x3F28n, 0x4943310000000000n); // "IC1\0" — enter tcall_insert_call
     uwrite64(control_stack.current + 64n, pacia(tcall_DSSG, 0n));
+    uwrite64(_marker_surface + 0x3F28n, 0x4943320000000000n); // "IC2\0" — after pacia(DSSG)
     uwrite64(control_stack.current + 128n, control_stack.current + 32n);
     uwrite64(control_stack.current + 88n, 0n);
     uwrite64(control_stack.current + 104n, 0n);
     // iPhone14,3 is non-A12 → use else branch (offsets 96/112)
     uwrite64(control_stack.current + 96n, pacia(tcall_CSSG, tcall_DG_return_context << 48n));
+    uwrite64(_marker_surface + 0x3F28n, 0x4943330000000000n); // "IC3\0" — after pacia(CSSG)
     uwrite64(control_stack.current + 112n, pacia(address, tcall_DG_call_context << 48n));
+    uwrite64(_marker_surface + 0x3F28n, 0x4943340000000000n); // "IC4\0" — after pacia(address)
     uwrite64(control_stack.current + 80n, data_stack.current);
     uwrite64(control_stack.current + 144n, 0x4141414141414141n);
     uwrite64(control_stack.current + 152n, pacib(tcall_X0LG, control_stack.current + 0xa0n));
+    uwrite64(_marker_surface + 0x3F28n, 0x4943350000000000n); // "IC5\0" — after pacib(X0LG)
     control_stack.current += 0xA0n;
     uwrite64(control_stack.current, 0x4141414141414141n);
     uwrite64(control_stack.current + 8n, pacib(tcall_RLG, control_stack.current + 0x10n));
+    uwrite64(_marker_surface + 0x3F28n, 0x4943360000000000n); // "IC6\0" — after pacib(RLG)
     control_stack.current += 0x10n;
     control_stack.current += 0x40n;
     uwrite64(control_stack.current + 0n, x7);
@@ -536,6 +542,7 @@
       uwrite64(control_stack.current + 64n, control_stack.current + 0x50n);
     }
     uwrite64(control_stack.current + 72n, pacib(tcall_DG, control_stack.current + 0x50n));
+    uwrite64(_marker_surface + 0x3F28n, 0x4943370000000000n); // "IC7\0" — after pacib(DG)
     control_stack.current += 0x50n;
     if (last) {
       uwrite64(initial_control_stack, 0x3535353535353535n);
@@ -545,6 +552,7 @@
       uwrite64(control_stack.current + 8n, pacib(tcall_CRLG, control_stack.current + 0x10n));
       control_stack.current += 0x10n;
     }
+    uwrite64(_marker_surface + 0x3F28n, 0x4943380000000000n); // "IC8\0" — after pacib(CRLG)
   }
 
   function tcall_create_thread(attr) {
