@@ -934,6 +934,10 @@
     let _test_signed = pacia(tcall_DSSG, 0n);
     uwrite64(_marker_surface + 0x3F28n, 0x5350333400000000n); // "SP34" — pacia test done
     uwrite64(_marker_surface + 0x3F68n, _test_signed);
+    // Verify NANOSLEEP and rqtp are valid before calling tcall_insert_call
+    uwrite64(_marker_surface + 0x3F70n, NANOSLEEP);
+    uwrite64(_marker_surface + 0x3F78n, rqtp);
+    uwrite64(_marker_surface + 0x3F28n, 0x5350333500000000n); // "SP35" — about to call tcall_insert_call
     // Call 1: nanosleep(500us) — brief delay before OVERWRITE
     tcall_insert_call(control_stack, data_stack, false, NANOSLEEP,
       rqtp, 0n, 0n, 0n, 0n, 0n, 0n, 0n
