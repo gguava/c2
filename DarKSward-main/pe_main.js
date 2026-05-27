@@ -1002,7 +1002,7 @@
       // Give the tcall thread time to run (500us nanosleep + overhead)
       // Don't use pthread_join — if the JOP chain crashes, join blocks forever
       fcall(PTHREAD_DETACH, race_thread);
-      usleep(2000n); // 2ms — enough for nanosleep(500us) + mach_vm_map
+      usleep(10000n); // 10ms — wait for tcall thread to finish before munmap its stacks
       fcall(MUNMAP, _cleanup_stack1_base, _cleanup_stack1_size);
       fcall(MUNMAP, _cleanup_stack2_base, _cleanup_stack2_size);
       fcall(FREE, _cleanup_attr);
@@ -1060,7 +1060,7 @@
       preadv(write_fd, iov, 1n, 0x3f00n);
       // Don't use pthread_join — if the JOP chain crashes, join blocks forever
       fcall(PTHREAD_DETACH, race_thread);
-      usleep(2000n); // 2ms — enough for nanosleep(500us) + mach_vm_map
+      usleep(10000n); // 10ms — wait for tcall thread to finish before munmap its stacks
       fcall(MUNMAP, _cleanup_stack1_base, _cleanup_stack1_size);
       fcall(MUNMAP, _cleanup_stack2_base, _cleanup_stack2_size);
       fcall(FREE, _cleanup_attr);
