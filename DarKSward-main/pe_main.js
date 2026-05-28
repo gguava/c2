@@ -863,8 +863,10 @@
   }
   function create_physically_contiguous_mapping(port, address, size) {
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3031000000n); // "CPM01\0\0\0"
-    // Use malloc instead of vm_allocate — vm_map pages are inaccessible in mediaplaybackd
-    let surface_mem = malloc(size);
+    // Allocate page-aligned buffer for mach_vm_map compatibility
+    let alloc_size = size + PAGE_SIZE;
+    let raw_mem = malloc(alloc_size);
+    let surface_mem = (raw_mem + PAGE_SIZE - 1n) & ~(PAGE_SIZE - 1n); // align to page
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032000000n); // "CPM02\0\0\0"
     let memory_object = new_bigint();
     let kr = mach_make_memory_entry_64(mach_task_self(), get_bigint_addr(size), surface_mem, VM_PROT_DEFAULT, get_bigint_addr(memory_object), 0n);
