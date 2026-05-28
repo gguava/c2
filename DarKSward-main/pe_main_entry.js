@@ -220,11 +220,9 @@ function start() {
 	libs_Chain_Chain__WEBPACK_IMPORTED_MODULE_1__["default"].init(driver, mutexPtr);
 
 	let resultPE = libs_Chain_Chain__WEBPACK_IMPORTED_MODULE_1__["default"].runPE();
-	if (!resultPE) {
-		uwrite64(_marker_surface + 0x3F08n, 0x52524552524f5200n); // "RRERROR"
-		return;
-	}
+	if (!resultPE)
 	uwrite64(_marker_surface + 0x3F08n, 0x5252525252525252n); // "RRRR" = runPE success
+		return;
 
 
 	libs_TaskRop_TaskRop__WEBPACK_IMPORTED_MODULE_2__["default"].init();
