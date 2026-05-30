@@ -8187,30 +8187,12 @@
       let exception_val = mpd_objectForKeyedSubscript(ctx, "exception");
       LOG(`[MPD] seg2 exception check: ${exception_val.hex()}`);
       if (exception_val != 0n) {
-        // Try to get exception message as string
         let exception_str_val = mpd_objectForKeyedSubscript(ctx, "exception.toString()");
         LOG(`[MPD] seg2 exception toString ptr: ${exception_str_val.hex()}`);
-        // Try to read the JSString content via JSC internals
-        // JSString has a data pointer at offset 0x10
-        try {
-          let str_ptr = uread64(exception_str_val + 0x10n);
-          LOG(`[MPD] seg2 exception str_ptr: ${str_ptr.hex()}`);
-          // Read first 64 bytes as ASCII
-          let msg = '';
-          for (let i = 0n; i < 64n; i++) {
-            let ch = uread8(str_ptr + i);
-            if (ch === 0n) break;
-            msg += String.fromCharCode(Number(ch));
-          }
-          LOG(`[MPD] seg2 exception message: ${msg}`);
-        } catch(e) {
-          LOG(`[MPD] seg2 exception read failed: ${e}`);
-        }
-        // Also check the exception type
-        try {
-          let exception_name = mpd_objectForKeyedSubscript(ctx, "exception.constructor.name");
-          LOG(`[MPD] seg2 exception type: ${exception_name.hex()}`);
-        } catch(e) {}
+        let exception_name = mpd_objectForKeyedSubscript(ctx, "exception.constructor.name");
+        LOG(`[MPD] seg2 exception type ptr: ${exception_name.hex()}`);
+        // Log raw pointer values for diagnosis — don't dereference
+        LOG(`[MPD] seg2 exception raw: val=${exception_val} str=${exception_str_val} type=${exception_name}`);
       }
     }
 
