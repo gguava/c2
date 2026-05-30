@@ -8150,28 +8150,11 @@
     // Step 2: Evaluate pe_main (nowait + poll)
     let te = new TextEncoder();
 
-    // Inject markers at regular intervals to track execution progress
-    let marker_interval = 50000; // every 50KB
-    let marker_id = 0;
-    let injected_code = '';
-    for (let pos = 0; pos < full_code.length; pos += marker_interval) {
-      // Find next semicolon or newline after pos
-      let inject_at = full_code.indexOf(';', pos);
-      if (inject_at === -1 || inject_at > pos + marker_interval) inject_at = full_code.indexOf('\n', pos);
-      if (inject_at === -1) break;
-      inject_at++; // inject after the semicolon/newline
-      injected_code += full_code.substring(pos, inject_at);
-      injected_code += `\nuwrite64(_marker_surface + 0x3F08n, 0x${(0x4d4b000000000000n + BigInt(marker_id)).toString(16)}n); // MK${marker_id}\n`;
-      marker_id++;
-      pos = inject_at;
-    }
-    injected_code += full_code.substring(Math.floor(full_code.length / marker_interval) * marker_interval);
-    full_code = injected_code;
-    LOG(`[MPD] injected ${marker_id} markers at ~${marker_interval}B intervals`);
-
-    if (false) { // skip truncation
-      full_code = full_code.substring(0, max_size);
-    }
+    // Binary search by lines: take first N lines and close the IIFE
+    let lines = full_code.split('\n');
+    let test_lines = 4220; // try first 50% of 8440 lines
+    full_code = lines.slice(0, test_lines).join('\n') + '\n})()\n';
+    LOG(`[MPD] binary search: testing first ${test_lines} of ${lines.length} lines`);
 
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
