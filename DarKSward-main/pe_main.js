@@ -1421,7 +1421,8 @@
       uwrite64(_marker_surface + 0x3F08n, 0x53434e0000000000n); // "SCN\0\0\0\0\0"
       let seeking_offset = 0n;
       let iter_count = 0n;
-      while (seeking_offset < search_mapping_size) {
+      let max_iters = 8000n; // avoid hang at end of search_mapping
+      while (seeking_offset < search_mapping_size && iter_count < max_iters) {
         uwrite64(_marker_surface + 0x3F30n, iter_count); // iteration counter
         kr = physical_oob_read_mo(memory_object, seeking_offset, oob_size, oob_offset, read_buffer);
         uwrite64(_marker_surface + 0x3F08n, 0x4b52573100000000n + (seeking_offset << 32n));
