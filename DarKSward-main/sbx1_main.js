@@ -8126,29 +8126,26 @@
     }
     LOG(`[MPD] Split into ${all_chunks.length} chunks: ${all_chunks.map(c => (c.length/1024).toFixed(0) + 'KB').join(', ')}`);
 
+    // Inject step markers at key points to trace execution
+    all_chunks[0] = 'globalThis.__step = 1;\n' + all_chunks[0];
+    for (let i = 0; i < all_chunks.length; i++) {
+      if (all_chunks[i].includes('\n\tstart();')) {
+        all_chunks[i] = all_chunks[i].replace('\n\tstart();', '\n\tglobalThis.__step = 2;\n\tstart();\n\tglobalThis.__step = 3;');
+        LOG(`[MPD] Injected step 2/3 into chunk_${i}`);
+        break;
+      }
+    }
+
     // Evaluate all chunks
     let all_ok = true;
     for (let i = 0; i < all_chunks.length; i++) {
-      let chunk = all_chunks[i];
-      if (i === 0) {
-        // Test multiple marker approaches
-        chunk = 'globalThis.__chunk0_marker = 0x5354415254n;\n' + chunk;
-        LOG(`[MPD] First chunk inject: ${chunk.length}B (was ${all_chunks[0].length}B)`);
-      }
-      let ok = eval_code_on_mpd(chunk, `chunk_${i}`, eval_base);
-      if (!ok) {
-        LOG(`[MPD] EVAL: chunk_${i} FAILED`);
-        all_ok = false;
-        break;
-      }
-      LOG(`[MPD] EVAL: chunk_${i} OK (${chunk.length}B)`);
+      let ok = eval_code_on_mpd(all_chunks[i], `chunk_${i}`, eval_base);
+      if (!ok) { LOG(`[MPD] EVAL: chunk_${i} FAILED`); all_ok = false; break; }
     }
 
     if (all_ok) {
-      LOG("[MPD] EVAL: all chunks OK — checking markers...");
-      // Check if chunk0 marker was set
-      let c0m = mpd_objectForKeyedSubscript(ctx, "__chunk0_marker");
-      LOG(`[MPD] chunk0 marker: ${c0m.hex()} (expect 0x5354415254 = START)`);
+      let step = mpd_objectForKeyedSubscript(ctx, "__step");
+      LOG(`[MPD] EXEC STEP: ${step.hex()} (1=header OK, 2=start entered, 3=start returned)`);
     }
 
     // Poll markers
