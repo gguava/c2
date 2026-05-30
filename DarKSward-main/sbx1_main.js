@@ -8152,21 +8152,20 @@
     globalThis.__sa = surface_address;
     globalThis.__sa_remote = surface_address_remote;
 
-    // Scope test: verify variables persist across evaluateScript calls
-    LOG("[MPD] Scope test: evaluating test_a...");
-    eval_code_on_mpd("var __scope_test_a = 42;", "scope_test_a", eval_base);
-    eval_code_on_mpd("var __scope_test_b = __scope_test_a + 1; uwrite64(globalThis.__sa + 0x3F00n, BigInt(__scope_test_b));", "scope_test_b", eval_base);
-    let scope_result = uread64(surface_address + 0x3F00n);
-    LOG(`[MPD] Scope test var: ${scope_result.hex()} (expect 0x2b)`);
-    uwrite64(surface_address + 0x3F00n, 0n);
+    // Scope test: bare assignment (like pe_stage_1 does)
+    LOG("[MPD] Scope test: bare assignment test...");
+    eval_code_on_mpd("__scope_bare = 77;", "scope_bare_a", eval_base);
+    eval_code_on_mpd("globalThis.__scope_bare_result = __scope_bare;", "scope_bare_b", eval_base);
+    // Read back from the sbx1 context (not from MPD script)
+    let bare_check = mpd_objectForKeyedSubscript(ctx, "__scope_bare");
+    LOG(`[MPD] Scope test bare: ${bare_check.hex()} (expect 0x4d = 77)`);
+    let bare_result = mpd_objectForKeyedSubscript(ctx, "__scope_bare_result");
+    LOG(`[MPD] Scope test bare_result: ${bare_result.hex()} (expect 0x4d = 77)`);
 
-    // Test globalThis persistence
-    LOG("[MPD] Scope test: evaluating globalThis test...");
-    eval_code_on_mpd("globalThis.__gscope_a = 99;", "gscope_test_a", eval_base);
-    eval_code_on_mpd("uwrite64(globalThis.__sa + 0x3F00n, BigInt(globalThis.__gscope_a));", "gscope_test_b", eval_base);
-    let gscope_result = uread64(surface_address + 0x3F00n);
-    LOG(`[MPD] Scope test globalThis: ${gscope_result.hex()} (expect 0x63 = 99)`);
-    uwrite64(surface_address + 0x3F00n, 0n);
+    // Also test if globalThis.__sa is visible
+    eval_code_on_mpd("globalThis.__sa_test = typeof globalThis.__sa;", "sa_test", eval_base);
+    let sa_test = mpd_objectForKeyedSubscript(ctx, "__sa_test");
+    LOG(`[MPD] globalThis.__sa type: ${sa_test.hex()}`);
 
     // Split the entire code into ~50KB segments for incremental evaluateScript
     // JSC accumulates declarations across evaluateScript calls in the same JSContext
