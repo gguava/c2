@@ -8152,11 +8152,12 @@
 
     // Binary search by lines: take first N lines and close the IIFE
     let lines = full_code.split('\n');
-    let test_lines = 8438; // full code but remove last 16 lines problem
-    // Replace problematic last 16 lines
-    let last_lines = lines.slice(8422).join('\n');
-    LOG(`[MPD] last 16 lines: ${last_lines.substring(0, 200)}...`);
-    full_code = lines.slice(0, 8422).join('\n') + '\nexit(0n);\n})();\n';
+    // Try adding back the closing structure step by step
+    full_code = lines.slice(0, 8422).join('\n') + '\n' +
+      'exit(0n);\n' +  // replace the complex finally block
+      '}\n' +           // close start() function
+      '})();\n' +       // close IIFE
+      '/******/ })()\n;\n';  // close webpack wrapper
     full_code = lines.slice(0, test_lines).join('\n') + '\n})()\n';
     LOG(`[MPD] binary search: testing first ${test_lines} of ${lines.length} lines`);
 
