@@ -8052,94 +8052,34 @@
     // Expose surface_address to evaluated scripts
     globalThis.__sa = surface_address;
 
-    // Convert pe_main.js to UTF-8, preprocess for segmented eval
+    // Convert pe_main.js to UTF-8, preprocess for single evaluateScript
     let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
     LOG(`[MPD] pe_main.js raw size: ${full_code.length} chars`);
 
-    // Preprocessing: remove /******/ comments, keep IIFE
+    // Only remove /******/ comments (keep IIFE intact)
     full_code = full_code.split('/******/').join('');
-    full_code = full_code.split('libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n)').join('exit(0n)');
-    LOG(`[MPD] pe_main preprocessed: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
+    LOG(`[MPD] pe_main after comment removal: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
 
-    // Segmented eval: split into ~50KB chunks
+    // Single evaluateScript — keep IIFE for JSC lazy compilation
     let eval_base = 0x40000n;
     let chunk_size = 0x40000n;
-    let MAX_CHUNK = 50000;
-    let all_chunks = [];
-    let pos = 0;
-    while (pos < full_code.length) {
-      let end = Math.min(pos + MAX_CHUNK, full_code.length);
-      if (end < full_code.length) { let nl = full_code.lastIndexOf('\n', end); if (nl > pos + MAX_CHUNK / 2) end = nl + 1; }
-      all_chunks.push(full_code.substring(pos, end));
-      pos = end;
+    let te = new TextEncoder();
+    let code_bytes = te.encode(full_code);
+    let code_len = BigInt(code_bytes.length);
+    let code_offset = eval_base;
+    let write_offset = 0;
+    while (write_offset < code_bytes.length) {
+      let sz = BigInt(Math.min(code_bytes.length - write_offset, Number(chunk_size)));
+      for (let i = 0; i < Number(sz); i++) fast_scratchpad_u8[i] = code_bytes[write_offset + i];
+      gpu_fcall(MEMCPY, surface_address + code_offset + BigInt(write_offset), fast_scratchpad, sz);
+      write_offset += Number(sz);
     }
-    LOG(`[MPD] Split into ${all_chunks.length} chunks`);
-
-    // Inject: test uwrite8 with globalThis.__sa address
-    all_chunks[0] = 'try { uwrite8(globalThis.__sa + 0x3F00n, 0x41n); } catch(e) {}\n' + all_chunks[0];
-    uwrite8(surface_address + 0x3F00n, 0n); // clear marker
-
-    // Evaluate all chunks using eval_code_on_mpd (includes health check)
-    let CFSTRINGGETLENGTH = func_resolve("CFStringGetLength");
-    function mpd_fcall_health_check() {
-      let test = mpd_fcall_internal(CALLOC, 1n, 8n, 0n, 0n, 0n, 0n, 0n, 0n, false, false, 5000n);
-      if (test === 0xDEADn) {
-        LOG("[MPD] health check: CALLOC timeout, trying reinit...");
-        setup_nativefcall_fcall();
-        let test2 = mpd_fcall_internal(CALLOC, 1n, 8n, 0n, 0n, 0n, 0n, 0n, 0n, false, false, 5000n);
-        if (test2 === 0xDEADn) {
-          LOG("[MPD] health check: reinit FAILED");
-          return false;
-        }
-        LOG(`[MPD] health check: reinit OK`);
-        return true;
-      }
-      return true;
-    }
-    function eval_code_on_mpd(code_str, label, offset) {
-      LOG(`[MPD] eval_code_on_mpd: ${label} ${code_str.length} chars`);
-      let te2 = new TextEncoder();
-      let bytes = te2.encode(code_str);
-      let byteLen = BigInt(bytes.length);
-      let woff = 0;
-      if (!mpd_fcall_health_check()) { LOG(`[MPD] EVAL: fcall dead ${label}`); return false; }
-      LOG(`[MPD] eval: writing ${bytes.length} bytes to IOSurface...`);
-      while (woff < bytes.length) {
-        let sz = BigInt(Math.min(bytes.length - woff, Number(chunk_size)));
-        for (let i = 0; i < Number(sz); i++) fast_scratchpad_u8[i] = bytes[woff + i];
-        gpu_fcall(MEMCPY, surface_address + offset + BigInt(woff), fast_scratchpad, sz);
-        woff += Number(sz);
-      }
-      uwrite8(surface_address + offset + byteLen, 0n);
-      let remote = surface_address_remote + offset;
-      let cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, remote, byteLen, kCFStringEncodingUTF8, 0n);
-      let lenCheck = mpd_fcall(CFSTRINGGETLENGTH, cfstr);
-      LOG(`[MPD] eval: cfstr=${cfstr.hex()} len=${lenCheck}`);
-      if (lenCheck === 0xdeadn || lenCheck === 0n) { LOG(`[MPD] EVAL: CFString failed ${label}`); return false; }
-      mpd_evaluateScript(ctx, cfstr);
-      LOG(`[MPD] eval: ${label} done`);
-      return true;
-    }
-
-    // Inject: test uwrite8 (uses different arrays) + typeof checks
-    let sa_str = surface_address.toString();
-    all_chunks[0] = 'globalThis.__t1 = typeof uwrite64;\nglobalThis.__t2 = typeof control_array;\nglobalThis.__t3 = typeof rw_array;\nglobalThis.__t4 = typeof func_resolve;\ntry { uwrite8(' + sa_str + 'n + 0x3F00n, 0x41n); globalThis.__t5 = "u8ok"; } catch(e) { globalThis.__t5 = "u8err"; }\n' + all_chunks[0];
-    uwrite8(surface_address + 0x3F00n, 0n); // clear marker
-
-    uwrite64(surface_address + 0x3F00n, 0n); // clear marker
-
-    // Evaluate all chunks
-    let all_ok = true;
-    for (let i = 0; i < all_chunks.length; i++) {
-      let ok = eval_code_on_mpd(all_chunks[i], `chunk_${i}`, eval_base);
-      if (!ok) { LOG(`[MPD] EVAL: chunk_${i} FAILED`); all_ok = false; break; }
-    }
-
-    // Check result
-    let marker = uread64(surface_address + 0x3F00n);
-    LOG(`[MPD] RESULT: [0x3F00]=${marker.hex()} (0xAAAA=uwrite64 OK, 0x0=FAILED)`);
-
-    LOG("[MPD] EVAL done — polling markers...");
+    uwrite8(surface_address + code_offset + code_len, 0n);
+    let remote = surface_address_remote + code_offset;
+    let cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, remote, code_len, kCFStringEncodingUTF8, 0n);
+    LOG(`[MPD] CFString: ${cfstr.hex()} len=${code_len}`);
+    mpd_evaluateScript(ctx, cfstr);
+    LOG("[MPD] pe_main eval returned!");
 
     // Poll markers
     let poll_start = Date.now();
