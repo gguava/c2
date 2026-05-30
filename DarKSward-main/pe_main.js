@@ -1440,10 +1440,7 @@
         }
       }
       uwrite64(_marker_surface + 0x3F08n, 0x524c534500000000n); // "RLSE\0\0\0\0"
-      uwrite64(_marker_surface + 0x3F10n, success ? 1n : 0n); // diag: success flag
-      sockets_release();
-      uwrite64(_marker_surface + 0x3F08n, 0x534f434b00000000n); // "SOCK\0\0\0\0" — after sockets_release
-      // Skip mach_vm_deallocate loop — can hang after VFS race
+      // Skip sockets_release — mach_port_deallocate can hang after VFS race
       uwrite64(_marker_surface + 0x3F08n, 0x444f4e4500000000n); // "DONE\0\0\0\0" — pe_v1 complete
       return;
     }
