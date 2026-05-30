@@ -8144,20 +8144,23 @@
     let eval_base = 0x40000n;
     let chunk_size = 0x40000n;
 
-    // Step 1: Load modules BEFORE pe_main (synchronous, just webpack registrations)
-    LOG("[MPD] SEG-EVAL: loading webpack modules...");
+    // Step 1: Prepend module code to pe_main (single evaluateScript, no segmented eval)
+    LOG("[MPD] SINGLE-EVAL: concatenating modules into pe_main...");
     let mod_files = ['pe_main_modules_1.js', 'pe_main_modules_2.js', 'pe_main_modules_3.js'];
+    let modules_code = '';
     for (let fi = 0; fi < mod_files.length; fi++) {
       let raw_mod = getJS(mod_files[fi]).replace(/[^\x00-\x7f]/g, function(c) {
         if (c === '—') return '--';
         return '?';
       });
       let stripped = strip_iife(raw_mod);
-      LOG(`[MPD] FULL-EVAL: ${mod_files[fi]} ${raw_mod.length}→${stripped.length} chars (IIFE stripped)`);
-      eval_code_on_mpd(stripped, mod_files[fi], eval_base);
+      modules_code += stripped + '\n';
+      LOG(`[MPD] SINGLE-EVAL: ${mod_files[fi]} ${raw_mod.length}→${stripped.length} chars`);
     }
+    full_code = modules_code + full_code;
+    LOG(`[MPD] SINGLE-EVAL: combined code ${full_code.length} chars`);
 
-    // Step 2: Evaluate pe_main (IIFE stripped, nowait + poll)
+    // Step 2: Evaluate combined pe_main (nowait + poll)
     let te = new TextEncoder();
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
