@@ -8128,9 +8128,10 @@
       return true;
     }
 
-    // Inject uwrite64 test into first chunk
+    // Inject: simple globalThis test + uwrite64 test
     let sa_str = surface_address.toString();
-    all_chunks[0] = 'globalThis.__test_uw = typeof uwrite64;\nglobalThis.__test_ca = typeof control_array;\nif (typeof uwrite64 === "function") { try { uwrite64(' + sa_str + 'n + 0x3F00n, 0x4141414141414141n); globalThis.__test_w = 1n; } catch(e) { globalThis.__test_w = 0n; } } else { globalThis.__test_w = 0n; }\n' + all_chunks[0];
+    all_chunks[0] = 'globalThis.__marker_test = 0x42424242n;\n' + all_chunks[0];
+
     uwrite64(surface_address + 0x3F00n, 0n); // clear marker
 
     // Evaluate all chunks
