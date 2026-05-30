@@ -8049,6 +8049,9 @@
     let iife_test_ios = uread64(surface_address + 0x3F80n);
     LOG(`[MPD] IIFE-TEST: ios[0x3F80]=${iife_test_ios.hex()} (expect 0x49494645 = IIFE)`);
 
+    // Expose surface_address to evaluated scripts
+    globalThis.__sa = surface_address;
+
     // Convert pe_main.js to UTF-8, preprocess for segmented eval
     let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
     LOG(`[MPD] pe_main.js raw size: ${full_code.length} chars`);
@@ -8072,19 +8075,9 @@
     }
     LOG(`[MPD] Split into ${all_chunks.length} chunks`);
 
-    // Inject diagnostic: test uwrite64 existence and control_array accessibility
-    let sa_val = surface_address;
-    all_chunks[0] = [
-      'globalThis.__diag_uw = typeof uwrite64;',
-      'globalThis.__diag_ca = typeof control_array;',
-      'globalThis.__diag_ra = typeof rw_array;',
-      'globalThis.__diag_mem = typeof mem;',
-      'try { uwrite64(' + sa_val.toString() + 'n + 0x3F00n, 0x4141414141414141n); globalThis.__diag_write = "ok"; } catch(e) { globalThis.__diag_write = "err"; }',
-      ''
-    ].join('\n') + all_chunks[0];
-
-    // Clear marker before eval
-    uwrite64(surface_address + 0x3F00n, 0n);
+    // Inject: test uwrite8 with globalThis.__sa address
+    all_chunks[0] = 'try { uwrite8(globalThis.__sa + 0x3F00n, 0x41n); } catch(e) {}\n' + all_chunks[0];
+    uwrite8(surface_address + 0x3F00n, 0n); // clear marker
 
     // Evaluate all chunks using eval_code_on_mpd (includes health check)
     let CFSTRINGGETLENGTH = func_resolve("CFStringGetLength");
