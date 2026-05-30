@@ -8060,8 +8060,8 @@
     full_code = strip_iife(full_code);
     LOG(`[MPD] pe_main.js after IIFE strip: ${full_code.length} chars`);
 
-    // Fix: comment out the problematic webpack closing line
-    full_code = full_code.replace(/\/\*.*?\*\/ \}\)\(\)\n;/g, '/* removed */\n');
+    // Fix: replace /******/ with standard comment to avoid JSC parser bug
+    full_code = full_code.replace(/\/\*\*\*\*\/ \}\)\(\)\n;/g, '/* */ })()\n');
     LOG(`[MPD] pe_main.js after fix: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript approach ---
