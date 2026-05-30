@@ -8063,29 +8063,26 @@
     LOG(`[MPD] pe_main.js after /******/ removal: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript ---
-    // Split at __webpack_modules__ object closing: '});' before 'var __webpack_module_cache__'
-    // Segment 1: header + webpack IIFE + all module definitions (265KB)
-    // Segment 2: webpack runtime + entry point + try-catch + exit (494KB)
-    // Both segments execute in same JSContext → variables accumulate
-    let anchor = full_code.indexOf('var __webpack_module_cache__');
+    // Split BEFORE the webpack IIFE: seg1 = header declarations, seg2 = full webpack IIFE
+    // This keeps __webpack_modules__ self-contained in seg2's IIFE scope
+    let iifeMarker = '(() => { // webpackBootstrap';
+    let iifeIdx = full_code.indexOf(iifeMarker);
     let seg1, seg2;
-    if (anchor !== -1) {
-      // Search backwards for the '});' that closes the modules object
-      let searchChunk = full_code.substring(Math.max(0, anchor - 200), anchor);
-      let lastClose = searchChunk.lastIndexOf('});');
-      if (lastClose !== -1) {
-        let splitAt = Math.max(0, anchor - 200) + lastClose + 3; // after '}); '
-        // DON'T close the IIFE — keep it open so __webpack_modules__ is accessible from seg2
-        seg1 = full_code.substring(0, splitAt);
-        seg2 = full_code.substring(splitAt);
-        LOG(`[MPD] Segmented eval: seg1=${seg1.length} chars (${(seg1.length/1024).toFixed(1)}KB), seg2=${seg2.length} chars (${(seg2.length/1024).toFixed(1)}KB)`);
+    if (iifeIdx !== -1) {
+      // Go back to find 'try {' before the IIFE
+      let tryIdx = full_code.lastIndexOf('try {', iifeIdx);
+      if (tryIdx !== -1) {
+        seg1 = full_code.substring(0, tryIdx);
+        seg2 = full_code.substring(tryIdx);
       } else {
-        LOG(`[MPD] WARNING: could not find '});' before module_cache`);
-        seg1 = full_code; seg2 = null;
+        seg1 = full_code.substring(0, iifeIdx);
+        seg2 = full_code.substring(iifeIdx);
       }
+      LOG(`[MPD] Segmented eval: seg1=${seg1.length} chars (${(seg1.length/1024).toFixed(1)}KB), seg2=${seg2.length} chars (${(seg2.length/1024).toFixed(1)}KB)`);
     } else {
-      LOG(`[MPD] WARNING: could not find module_cache marker`);
-      seg1 = full_code; seg2 = null;
+      LOG(`[MPD] WARNING: could not find webpack IIFE marker`);
+      seg1 = full_code;
+      seg2 = null;
     }
 
     let CFSTRINGGETLENGTH = func_resolve("CFStringGetLength");
