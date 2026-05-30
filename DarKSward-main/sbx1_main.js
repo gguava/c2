@@ -8091,9 +8091,15 @@
     function mpd_fcall_health_check() {
       let test = mpd_fcall_internal(CALLOC, 1n, 8n, 0n, 0n, 0n, 0n, 0n, 0n, false, false, 5000n);
       if (test === 0xDEADn) {
+        LOG("[MPD] health check: CALLOC timeout, trying reinit...");
         setup_nativefcall_fcall();
         let test2 = mpd_fcall_internal(CALLOC, 1n, 8n, 0n, 0n, 0n, 0n, 0n, 0n, false, false, 5000n);
-        if (test2 === 0xDEADn) return false;
+        if (test2 === 0xDEADn) {
+          LOG("[MPD] health check: reinit FAILED");
+          return false;
+        }
+        LOG(`[MPD] health check: reinit OK`);
+        return true;
       }
       return true;
     }
