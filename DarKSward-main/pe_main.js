@@ -8430,8 +8430,6 @@ finally {
 /******/ })()
 ;
   } catch (error) {
-	  LOG("Main function resulted with an error: " + error);
-	  LOG("stack: " + error.stack);
   } finally {
 	  // Post-Exp done.
 	  // Exiting the process.
