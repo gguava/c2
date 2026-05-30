@@ -1027,8 +1027,11 @@
       }
       if (try_idx == 500n) { break; }
     }
+    uwrite64(_marker_surface + 0x3F60n, 0x52544e3100000000n); // "RTN1" — before cleanup
     uwrite64(target_object_sync_ptr, 0n);
+    uwrite64(_marker_surface + 0x3F60n, 0x52544e3200000000n); // "RTN2" — after cleanup
     if (read_race_succeeded == false) { return 1n; }
+    uwrite64(_marker_surface + 0x3F60n, 0x52544e3300000000n); // "RTN3" — before success return
     return KERN_SUCCESS;
   }
   function physical_oob_read_mo_with_retry(memory_object, seeking_offset, oob_size, oob_offset, read_buffer) {
