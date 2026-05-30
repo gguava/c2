@@ -8057,8 +8057,9 @@
       s = s.replace(/\n\}\)\(\);\s*$/, '');
       return s;
     }
-    full_code = strip_iife(full_code);
-    LOG(`[MPD] pe_main.js after IIFE strip: ${full_code.length} chars`);
+    // Skip IIFE strip — evaluate script as-is
+    // full_code = strip_iife(full_code);
+    LOG(`[MPD] pe_main.js no strip: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript approach ---
     // After stripping IIFE, JSC lazy-compiles function declarations → fast parse
