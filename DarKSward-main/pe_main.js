@@ -1437,6 +1437,7 @@
             uwrite64(_marker_surface + 0x3F08n, 0x4b52573300000000n); // "KRW3"
             uwrite64(_marker_surface + 0x3F68n, fac_result);
             seeking_offset += (fac_result + 1n) * search_mapping_size + (-fac_result) * PAGE_SIZE;
+            uwrite64(_marker_surface + 0x3F08n, 0x4b52573400000000n); // "KRW4"
           }
           seeking_offset += PAGE_SIZE;
         }
