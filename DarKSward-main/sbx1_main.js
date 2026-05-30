@@ -8075,7 +8075,8 @@
       let lastClose = searchChunk.lastIndexOf('});');
       if (lastClose !== -1) {
         let splitAt = Math.max(0, anchor - 200) + lastClose + 3; // after '}); '
-        seg1 = full_code.substring(0, splitAt) + '\n})();\n'; // close webpack inner IIFE
+        // DON'T close the IIFE — keep it open so __webpack_modules__ is accessible from seg2
+        seg1 = full_code.substring(0, splitAt);
         seg2 = full_code.substring(splitAt);
         LOG(`[MPD] Segmented eval: seg1=${seg1.length} chars (${(seg1.length/1024).toFixed(1)}KB), seg2=${seg2.length} chars (${(seg2.length/1024).toFixed(1)}KB)`);
       } else {
