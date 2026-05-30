@@ -8212,7 +8212,6 @@
           LOG(`[MPD] seg2 exception type: ${exception_name.hex()}`);
         } catch(e) {}
       }
-      }
     }
 
     // Poll markers every 2s for up to 120s (read-only, no fcall interference)
