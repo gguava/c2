@@ -8151,6 +8151,7 @@
     let te = new TextEncoder();
 
     // Test: minimal closing + inner finally block
+    let lines = full_code.split('\n');
     full_code = lines.slice(0, 8422).join('\n') + '\n' +
       '}\n' +  // close start() function
       'try {\n' +
