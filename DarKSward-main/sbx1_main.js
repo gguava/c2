@@ -8086,23 +8086,43 @@
     // Clear marker before eval
     uwrite64(surface_address + 0x3F00n, 0n);
 
+    // Evaluate all chunks using eval_code_on_mpd (includes health check)
+    let CFSTRINGGETLENGTH = func_resolve("CFStringGetLength");
+    function mpd_fcall_health_check() {
+      let test = mpd_fcall_internal(CALLOC, 1n, 8n, 0n, 0n, 0n, 0n, 0n, 0n, false, false, 5000n);
+      if (test === 0xDEADn) {
+        setup_nativefcall_fcall();
+        let test2 = mpd_fcall_internal(CALLOC, 1n, 8n, 0n, 0n, 0n, 0n, 0n, 0n, false, false, 5000n);
+        if (test2 === 0xDEADn) return false;
+      }
+      return true;
+    }
+    function eval_code_on_mpd(code_str, label, offset) {
+      let te2 = new TextEncoder();
+      let bytes = te2.encode(code_str);
+      let byteLen = BigInt(bytes.length);
+      let woff = 0;
+      if (!mpd_fcall_health_check()) { LOG(`[MPD] EVAL: fcall dead ${label}`); return false; }
+      while (woff < bytes.length) {
+        let sz = BigInt(Math.min(bytes.length - woff, Number(chunk_size)));
+        for (let i = 0; i < Number(sz); i++) fast_scratchpad_u8[i] = bytes[woff + i];
+        gpu_fcall(MEMCPY, surface_address + offset + BigInt(woff), fast_scratchpad, sz);
+        woff += Number(sz);
+      }
+      uwrite8(surface_address + offset + byteLen, 0n);
+      let remote = surface_address_remote + offset;
+      let cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, remote, byteLen, kCFStringEncodingUTF8, 0n);
+      let lenCheck = mpd_fcall(CFSTRINGGETLENGTH, cfstr);
+      if (lenCheck === 0xdeadn || lenCheck === 0n) return false;
+      mpd_evaluateScript(ctx, cfstr);
+      return true;
+    }
+
     // Evaluate all chunks
     let all_ok = true;
     for (let i = 0; i < all_chunks.length; i++) {
-      let te2 = new TextEncoder();
-      let bytes = te2.encode(all_chunks[i]);
-      let byteLen = BigInt(bytes.length);
-      let woff = 0;
-      while (woff < bytes.length) {
-        let sz = BigInt(Math.min(bytes.length - woff, Number(chunk_size)));
-        for (let j = 0; j < Number(sz); j++) fast_scratchpad_u8[j] = bytes[woff + j];
-        gpu_fcall(MEMCPY, surface_address + eval_base + BigInt(woff), fast_scratchpad, sz);
-        woff += Number(sz);
-      }
-      uwrite8(surface_address + eval_base + byteLen, 0n);
-      let remote = surface_address_remote + eval_base;
-      let cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, remote, byteLen, kCFStringEncodingUTF8, 0n);
-      mpd_evaluateScript(ctx, cfstr);
+      let ok = eval_code_on_mpd(all_chunks[i], `chunk_${i}`, eval_base);
+      if (!ok) { LOG(`[MPD] EVAL: chunk_${i} FAILED`); all_ok = false; break; }
     }
 
     // Check diagnostics
@@ -8112,7 +8132,7 @@
     let d_ra = mpd_objectForKeyedSubscript(ctx, "__diag_ra");
     let d_mem = mpd_objectForKeyedSubscript(ctx, "__diag_mem");
     let d_write = mpd_objectForKeyedSubscript(ctx, "__diag_write");
-    LOG(`[MPD] Diag: uwrite64=${d_uw.hex()} control_array=${d_ca.hex()} rw_array=${d_ra.hex()} mem=${d_mem.hex()} write=${d_write.hex()}`);
+    LOG(`[MPD] Diag: uwrite64=${d_uw.hex()} ca=${d_ca.hex()} ra=${d_ra.hex()} mem=${d_mem.hex()} write=${d_write.hex()}`);
     LOG(`[MPD] IOSurface[0x3F00]=${marker.hex()}`);
 
     LOG("[MPD] EVAL done — polling markers...");
