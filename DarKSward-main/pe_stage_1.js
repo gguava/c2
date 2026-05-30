@@ -1,9 +1,9 @@
 (() => {
-  const ab = new ArrayBuffer(8);
-  const u64 = new BigUint64Array(ab);
-  const u32 = new Uint32Array(ab);
-  const u8 = new Uint8Array(ab);
-  const f64 = new Float64Array(ab);
+  ab = new ArrayBuffer(8);
+  u64 = new BigUint64Array(ab);
+  u32 = new Uint32Array(ab);
+  u8 = new Uint8Array(ab);
+  f64 = new Float64Array(ab);
   BigInt.fromDouble = function (v) {
     f64[0] = v;
     return u64[0];
