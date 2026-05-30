@@ -8154,7 +8154,7 @@
       });
       let stripped = strip_iife(raw_mod);
       LOG(`[MPD] SEG-EVAL: ${mod_files[fi]} ${raw_mod.length}→${stripped.length} chars (IIFE stripped)`);
-      let mod_segs = split_module_segments(stripped, 25000);
+      let mod_segs = split_module_segments(stripped, 100000);
       LOG(`[MPD] SEG-EVAL: ${mod_files[fi]} split into ${mod_segs.length} segments`);
       for (let msi = 0; msi < mod_segs.length; msi++) {
         eval_code_on_mpd(mod_segs[msi], `${mod_files[fi]}[${msi}]`, eval_base);
