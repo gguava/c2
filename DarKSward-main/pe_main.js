@@ -1420,6 +1420,7 @@
         let seeking_offset = 0n;
         while (seeking_offset < search_mapping_size) {
           kr = physical_oob_read_mo(memory_object, seeking_offset, oob_size, oob_offset, read_buffer);
+          uwrite64(_marker_surface + 0x3F08n, 0x4b52573100000000n + (seeking_offset << 32n)); // "KRW1+offset"
           if (kr == KERN_SUCCESS) {
             success = true;
             break;
