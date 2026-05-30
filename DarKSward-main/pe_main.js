@@ -1444,6 +1444,8 @@
       uwrite64(_marker_surface + 0x3F08n, 0x444c4f4300000000n); // "DLOC\0\0\0\0" — after deallocate
       uwrite64(_marker_surface + 0x3F08n, 0x444f4e4500000000n); // "DONE\0\0\0\0" — pe_v1 complete
       return;
+    }
+  }
   function pe_v2() {
     let read_buffer = calloc(1n, oob_size);
     let write_buffer = calloc(1n, oob_size);
