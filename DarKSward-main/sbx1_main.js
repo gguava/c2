@@ -8146,10 +8146,10 @@
     let eval_base = 0x40000n;
     let chunk_size = 0x40000n;
 
-    // Segment 1: header declarations — use nowait + poll to avoid blocking MPD thread
+    // Segment 1: header declarations — use evaluateScript_long (120s timeout, no fcall during wait)
     // Append a marker write to detect completion
     let seg1_with_marker = seg1 + `\nuwrite64(surface_address + 0x3F00n, 0x534547314f4b0000n); // "SEG1OK\\0\\0"\n`;
-    LOG(`[MPD] Evaluating segment 1 (${seg1_with_marker.length} chars, nowait + poll)...`);
+    LOG(`[MPD] Evaluating segment 1 (${seg1_with_marker.length} chars, long timeout)...`);
     {
       let te1 = new TextEncoder();
       let bytes1 = te1.encode(seg1_with_marker);
@@ -8172,26 +8172,14 @@
       } else {
         // Clear the marker before eval
         uwrite64(surface_address + 0x3F00n, 0n);
-        mpd_evaluateScript_nowait(ctx, cfstr1);
-        // Poll for completion marker (max 30s)
-        let seg1_start = Date.now();
-        while (Date.now() - seg1_start < 30000) {
-          let marker = uread64(surface_address + 0x3F00n);
-          if (marker === 0x534547314f4b0000n) {
-            LOG(`[MPD] SEG-EVAL: segment 1 OK (${Date.now() - seg1_start}ms)`);
-            break;
-          }
-          let elapsed = Date.now() - seg1_start;
-          if (elapsed > 5000 && elapsed % 5000 < 200) {
-            LOG(`[MPD] seg1 poll ${elapsed}ms: marker=${marker.hex()}`);
-          }
-          // Busy wait 100ms
-          let w = Date.now();
-          while (Date.now() - w < 100) {}
-        }
+        // Use evaluateScript_long: fires nowait + busy-waits 120s (no fcall during wait)
+        mpd_evaluateScript_long(ctx, cfstr1, 60000n); // 60s timeout
+        // Check the marker
         let final_marker = uread64(surface_address + 0x3F00n);
-        if (final_marker !== 0x534547314f4b0000n) {
-          LOG(`[MPD] SEG-EVAL: segment 1 TIMEOUT, marker=${final_marker.hex()}`);
+        if (final_marker === 0x534547314f4b0000n) {
+          LOG(`[MPD] SEG-EVAL: segment 1 OK (marker confirmed)`);
+        } else {
+          LOG(`[MPD] SEG-EVAL: segment 1 marker=${final_marker.hex()} (expected SEG1OK)`);
         }
       }
     }
