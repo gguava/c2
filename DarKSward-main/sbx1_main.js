@@ -8375,7 +8375,14 @@
         LOG("[SBX] sandbox escape failed");
       }
     } else {
-      LOG("[SBX] could not find our proc, cannot attempt GPU sandbox escape");
+      LOG("[SBX] could not find our proc, skipping GPU sandbox escape");
+      LOG("[SBX] proceeding to spawn_pe() — pe_main will establish kernel R/W via VFS race");
+      try {
+        spawn_pe();
+        LOG("[DIAG] spawn_pe() returned normally (no our_proc)");
+      } catch(e) {
+        LOG("[DIAG] spawn_pe() threw (no our_proc): " + e);
+      }
     }
   }
   LOG("[DIAG] main flow: about to cancel remaker_connection");
