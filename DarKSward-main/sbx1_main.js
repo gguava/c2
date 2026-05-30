@@ -8152,14 +8152,15 @@
 
     // Binary search by lines: take first N lines and close the IIFE
     let lines = full_code.split('\n');
-    // Test: add back just the template literal
+    // Test: add back error.stack
     full_code = lines.slice(0, 8422).join('\n') + '\n' +
       'libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n);\n' +
       '}\n' +
       '})();\n' +
       '/******/ })()\n;\n' +
       '} catch (error) {\n' +
-      '  LOG("error: " + error);\n' +  // string concatenation instead of template literal
+      '  LOG("error: " + error);\n' +
+      '  LOG("stack: " + error.stack);\n' +  // add back error.stack
       '} finally {\n' +
       '  exit(0n);\n' +
       '}\n' +
