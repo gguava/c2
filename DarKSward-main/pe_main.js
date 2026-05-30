@@ -760,8 +760,8 @@
   let write_file_path = 0n;
   let target_file_size = PAGE_SIZE * 0x2n;
   let oob_offset = 0x100n;
-  let oob_size = 0xf00n;
-  let n_of_oob_pages = 2n;
+  let oob_size = 0x8000n;
+  let n_of_oob_pages = 4n;
   let pc_address = new_bigint();
   let pc_size = 0n;
   let pc_object = new_bigint();
