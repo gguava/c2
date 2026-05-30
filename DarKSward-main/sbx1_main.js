@@ -8150,11 +8150,14 @@
     // Step 2: Evaluate pe_main (nowait + poll)
     let te = new TextEncoder();
 
-    // Test: replace the inner finally block with direct call
-    full_code = full_code.replace(
-      /finally\s*\{\s*libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__\["default"\]\.callSymbol\("exit", 0n\);\s*\}/g,
-      '{ libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n); }'
-    );
+    // Test: take 99.8% and pad with comments to reach 778KB
+    let target_size = 778594; // original size after IIFE strip
+    full_code = full_code.substring(0, Math.floor(full_code.length * 0.998));
+    while (full_code.length < target_size) {
+      full_code += '\n// padding\n';
+    }
+    full_code = full_code.substring(0, target_size); // exact size
+    LOG(`[MPD] padded to ${full_code.length} chars`);
 
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
