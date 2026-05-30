@@ -8153,12 +8153,8 @@
         return '?';
       });
       let stripped = strip_iife(raw_mod);
-      LOG(`[MPD] SEG-EVAL: ${mod_files[fi]} ${raw_mod.length}→${stripped.length} chars (IIFE stripped)`);
-      let mod_segs = split_module_segments(stripped, 25000);
-      LOG(`[MPD] SEG-EVAL: ${mod_files[fi]} split into ${mod_segs.length} segments`);
-      for (let msi = 0; msi < mod_segs.length; msi++) {
-        eval_code_on_mpd(mod_segs[msi], `${mod_files[fi]}[${msi}]`, eval_base);
-      }
+      LOG(`[MPD] FULL-EVAL: ${mod_files[fi]} ${raw_mod.length}→${stripped.length} chars (IIFE stripped)`);
+      eval_code_on_mpd(stripped, mod_files[fi], eval_base);
     }
 
     // Step 2: Evaluate pe_main (IIFE stripped, nowait + poll)
@@ -8198,7 +8194,7 @@
       let elapsed = Date.now() - poll_start;
       // Log every 10s or when marker changes
       if (elapsed - (last_log_time - poll_start) > 5000 || pm0 !== pe_marker0) {
-        LOG(`[MPD] pe_main poll ${elapsed}ms: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} [0x3F10]=${uread64(surface_address + 0x3F10n).hex()} [0x3F18]=${uread64(surface_address + 0x3F18n).hex()} [0x3F20]=${uread64(surface_address + 0x3F20n).hex()} [0x3F28]=${uread64(surface_address + 0x3F28n).hex()} [0x3F30]=${uread64(surface_address + 0x3F30n).hex()} [0x3F38]=${uread64(surface_address + 0x3F38n).hex()} [0x3F40]=${uread64(surface_address + 0x3F40n).hex()} [0x3F48]=${uread64(surface_address + 0x3F48n).hex()} [0x3F50]=${uread64(surface_address + 0x3F50n).hex()} [0x3F58]=${uread64(surface_address + 0x3F58n).hex()} [0x3F5C]=${uread64(surface_address + 0x3F5Cn).hex()} [0x3F60]=${uread64(surface_address + 0x3F60n).hex()}`);
+        LOG(`[MPD] pe_main poll ${elapsed}ms: [0x3F00]=${pm0.hex()} [0x3F08]=${pm1.hex()} [0x3F10]=${uread64(surface_address + 0x3F10n).hex()} [0x3F18]=${uread64(surface_address + 0x3F18n).hex()} [0x3F20]=${uread64(surface_address + 0x3F20n).hex()} [0x3F28]=${uread64(surface_address + 0x3F28n).hex()} [0x3F30]=${uread64(surface_address + 0x3F30n).hex()} [0x3F38]=${uread64(surface_address + 0x3F38n).hex()} [0x3F40]=${uread64(surface_address + 0x3F40n).hex()} [0x3F48]=${uread64(surface_address + 0x3F48n).hex()} [0x3F50]=${uread64(surface_address + 0x3F50n).hex()} [0x3F58]=${uread64(surface_address + 0x3F58n).hex()} [0x3F5C]=${uread64(surface_address + 0x3F5Cn).hex()} [0x3F60]=${uread64(surface_address + 0x3F60n).hex()} [0x3F68]=${uread64(surface_address + 0x3F68n).hex()} [0x3F80]=${uread64(surface_address + 0x3F80n).hex()}`);
         pe_marker0 = pm0;
         pe_marker1 = pm1;
         last_log_time = Date.now();
