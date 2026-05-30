@@ -1440,6 +1440,8 @@
             // success = (fac_result + 1n): 1n if found, 0n if not
             // seeking_offset arithmetic: if found, exit loop; else continue
             seeking_offset += (fac_result + 1n) * search_mapping_size + (-fac_result) * PAGE_SIZE;
+            uwrite64(_marker_surface + 0x3F08n, 0x4b52573400000000n); // "KRW4" — after arithmetic
+            uwrite64(_marker_surface + 0x3F68n, seeking_offset); // diag: new seeking_offset
             continue;
           }
           seeking_offset += PAGE_SIZE;
