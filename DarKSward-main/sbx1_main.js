@@ -8129,14 +8129,12 @@
     // Evaluate all chunks
     let all_ok = true;
     for (let i = 0; i < all_chunks.length; i++) {
-      // Inject IOSurface marker write into the last chunk before start()
       let chunk = all_chunks[i];
-      if (i === all_chunks.length - 1) {
-        // Write a diagnostic marker to IOSurface before start() is called
-        chunk = chunk.replace(
-          'try {\n\tstart();',
-          'try {\n\tuwrite64(' + sa_hex + ' + 0x3F00n, 0x5354415254000000n);\n\tstart();'
-        );
+      if (i === 0) {
+        // Inject START marker at the very beginning of first chunk
+        // Tests if evaluateScript code actually executes
+        chunk = 'uwrite64(' + sa_hex + ' + 0x3F00n, 0x5354415254000000n);\n' + chunk;
+        LOG(`[MPD] First chunk inject: ${chunk.length}B (was ${all_chunks[0].length}B)`);
       }
       let ok = eval_code_on_mpd(chunk, `chunk_${i}`, eval_base);
       if (!ok) {
