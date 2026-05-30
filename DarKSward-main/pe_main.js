@@ -1431,11 +1431,14 @@
         }
       }
       uwrite64(_marker_surface + 0x3F08n, 0x524c534500000000n); // "RLSE\0\0\0\0"
+      uwrite64(_marker_surface + 0x3F10n, success ? 1n : 0n); // diag: success flag
       sockets_release();
+      uwrite64(_marker_surface + 0x3F08n, 0x534f434b00000000n); // "SOCK\0\0\0\0" — after sockets_release
       for (let s = 0n; s < n_of_search_mappings; s++) {
         let search_mapping_address = search_mappings.pop();
         kr = mach_vm_deallocate(mach_task_self(), search_mapping_address, search_mapping_size);
       }
+      uwrite64(_marker_surface + 0x3F08n, 0x444c4f4300000000n); // "DLOC\0\0\0\0" — after deallocate
       if (is_a18_devices) {
         surface_munlock(wired_mapping, wired_mapping_size);
       }
