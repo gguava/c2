@@ -8072,9 +8072,16 @@
     }
     LOG(`[MPD] Split into ${all_chunks.length} chunks`);
 
-    // Inject uwrite64 test into first chunk with error capture
+    // Inject diagnostic: test uwrite64 existence and control_array accessibility
     let sa_val = surface_address;
-    all_chunks[0] = 'try { uwrite64(' + sa_val.toString() + 'n + 0x3F00n, 0x4141414141414141n); globalThis.__uw_err = "ok"; } catch(e) { globalThis.__uw_err = String(e); }\n' + all_chunks[0];
+    all_chunks[0] = [
+      'globalThis.__diag_uw = typeof uwrite64;',
+      'globalThis.__diag_ca = typeof control_array;',
+      'globalThis.__diag_ra = typeof rw_array;',
+      'globalThis.__diag_mem = typeof mem;',
+      'try { uwrite64(' + sa_val.toString() + 'n + 0x3F00n, 0x4141414141414141n); globalThis.__diag_write = "ok"; } catch(e) { globalThis.__diag_write = "err"; }',
+      ''
+    ].join('\n') + all_chunks[0];
 
     // Clear marker before eval
     uwrite64(surface_address + 0x3F00n, 0n);
@@ -8098,10 +8105,15 @@
       mpd_evaluateScript(ctx, cfstr);
     }
 
-    // Check if uwrite64 worked
+    // Check diagnostics
     let marker = uread64(surface_address + 0x3F00n);
-    let uw_err = mpd_objectForKeyedSubscript(ctx, "__uw_err");
-    LOG(`[MPD] After eval: IOSurface[0x3F00]=${marker.hex()} uw_err=${uw_err.hex()} (0xAAAA=uwrite OK, 0x0=FAILED)`);
+    let d_uw = mpd_objectForKeyedSubscript(ctx, "__diag_uw");
+    let d_ca = mpd_objectForKeyedSubscript(ctx, "__diag_ca");
+    let d_ra = mpd_objectForKeyedSubscript(ctx, "__diag_ra");
+    let d_mem = mpd_objectForKeyedSubscript(ctx, "__diag_mem");
+    let d_write = mpd_objectForKeyedSubscript(ctx, "__diag_write");
+    LOG(`[MPD] Diag: uwrite64=${d_uw.hex()} control_array=${d_ca.hex()} rw_array=${d_ra.hex()} mem=${d_mem.hex()} write=${d_write.hex()}`);
+    LOG(`[MPD] IOSurface[0x3F00]=${marker.hex()}`);
 
     LOG("[MPD] EVAL done — polling markers...");
 
