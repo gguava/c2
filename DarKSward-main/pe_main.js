@@ -1344,7 +1344,7 @@
   let kernel_slide = 0n;
   let is_a18_devices = false;
   function pe_v1() {
-    uwrite64(_marker_surface + 0x3F08n, 0x5056313031000000n); // "PV101\0\0\0"
+    uwrite64(_marker_surface + 0x3F08n, 0x5639390000000000n); // "V99\0\0\0\0\0" — version marker
     let n_of_total_search_mapping_pages = 0x1000n * 0x10n;
     if (is_a18_devices) {
       n_of_total_search_mapping_pages = 0x10n * 0x10n;
