@@ -8161,10 +8161,6 @@
       }
     }
 
-    // Wait for JSC context to stabilize after module loading
-    LOG("[MPD] waiting 2s for JSC context stabilization...");
-    sleep(2n);
-
     // Step 2: Evaluate pe_main (IIFE stripped, nowait + poll)
     let te = new TextEncoder();
     let code_bytes = te.encode(full_code);
