@@ -1338,7 +1338,6 @@
       } else {
         LOG("[-] Failed to corrupt control_socket at idx: " + control_socket_idx.hex());
       }
-    }
     return -1n;
   }
   let kernel_base = 0n;
