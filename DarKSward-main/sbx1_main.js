@@ -8054,13 +8054,9 @@
 
     // Convert pe_main.js to UTF-8, preprocess for single evaluateScript
     let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
-    LOG(`[MPD] pe_main.js raw size: ${full_code.length} chars`);
+    LOG(`[MPD] pe_main.js original: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
 
-    // Only remove /******/ comments (keep IIFE intact)
-    full_code = full_code.split('/******/').join('');
-    LOG(`[MPD] pe_main after comment removal: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
-
-    // Single evaluateScript — keep IIFE for JSC lazy compilation
+    // Single evaluateScript — original code, no modifications
     let eval_base = 0x40000n;
     let chunk_size = 0x40000n;
     let te = new TextEncoder();
