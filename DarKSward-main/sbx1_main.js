@@ -8148,6 +8148,14 @@
     let eval_base = 0x40000n;
     let chunk_size = 0x40000n;
 
+    // Scope test: verify variables persist across evaluateScript calls
+    LOG("[MPD] Scope test: evaluating test_a...");
+    eval_code_on_mpd("var __scope_test_a = 42;", "scope_test_a", eval_base);
+    eval_code_on_mpd("var __scope_test_b = __scope_test_a + 1; uwrite64(surface_address + 0x3F00n, BigInt(__scope_test_b));", "scope_test_b", eval_base);
+    let scope_result = uread64(surface_address + 0x3F00n);
+    LOG(`[MPD] Scope test result: ${scope_result.hex()} (expect 0x2b = 43)`);
+    uwrite64(surface_address + 0x3F00n, 0n); // clear marker
+
     // Split the entire code into ~50KB segments for incremental evaluateScript
     // JSC accumulates declarations across evaluateScript calls in the same JSContext
     let MAX_CHUNK = 50000; // 50KB per chunk
