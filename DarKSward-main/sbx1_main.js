@@ -8053,26 +8053,13 @@
     let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
     LOG(`[MPD] pe_main.js raw size: ${full_code.length} chars`);
 
-    // Preprocessing
-    function strip_iife(code) {
-      let s = code;
-      if (s.startsWith('(() => {\n')) { s = s.substring(9); }
-      s = s.replace(/\n\}\)\(\);\s*$/, '');
-      return s;
-    }
-    full_code = strip_iife(full_code);
+    // Preprocessing: only remove /******/ comments, keep IIFE intact
     full_code = full_code.split('/******/').join('');
-    full_code = full_code.split('// Post-Exp done.').join('/* done */');
-    full_code = full_code.split('// Exiting the process.').join('/* exiting */');
-    let last_exit_idx = full_code.lastIndexOf('exit(0n)');
-    if (last_exit_idx !== -1) {
-      full_code = full_code.substring(0, last_exit_idx) + '/* exit removed */' + full_code.substring(last_exit_idx + 9);
-    }
-    // Fix JSC parser hang: replace complex webpack member expression with simple exit(0n)
+    // Replace complex webpack exit expression with simple exit(0n)
     full_code = full_code.split('libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n)').join('exit(0n)');
     LOG(`[MPD] pe_main preprocessed: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
 
-    // Single evaluateScript — no segmentation
+    // Single evaluateScript — keep IIFE for JSC optimization
     let eval_base = 0x40000n;
     let chunk_size = 0x40000n;
     let te = new TextEncoder();
