@@ -8152,23 +8152,10 @@
 
     // Binary search by lines: take first N lines and close the IIFE
     let lines = full_code.split('\n');
-    // Test: add back inner try-catch-finally structure
-    full_code = lines.slice(0, 8422).join('\n') + '\n' +
-      '}\n' +  // close start() function
-      'try {\n' +
-      '  start();\n' +
-      '} catch (error) {\n' +
-      '} finally {\n' +
-      '  libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n);\n' +
-      '}\n' +
-      '})();\n' +
-      '/******/ })()\n;\n' +
-      '} catch (error) {\n' +
-      '  LOG("error: " + error);\n' +
-      '} finally {\n' +
-      '  exit(0n);\n' +
-      '}\n' +
-      '})();\n';
+    // Test: exact original but replace template literal with concatenation
+    let last_16 = lines.slice(8422).join('\n');
+    last_16 = last_16.replace(/`Main function resulted with an error: \$\{error\}`/g, '"Main function resulted with an error: " + error');
+    full_code = lines.slice(0, 8422).join('\n') + '\n' + last_16;
 
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
