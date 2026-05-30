@@ -961,6 +961,7 @@
     surface = IOSurfaceCreate(dict);
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3031660000n); // "CPM1f\0\0" — after IOSurfaceCreate
     CFRelease(dict);
+    uwrite64(_marker_surface + 0x3F08n, 0x43504d3032000000n); // "CPM02\0\0\0" — after CFRelease
     if (surface == 0n) {
       LOG("[-] Failed to create surface!!!");
       exit(0n);
