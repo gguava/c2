@@ -8060,16 +8060,12 @@
     full_code = strip_iife(full_code);
     LOG(`[MPD] pe_main.js after IIFE strip: ${full_code.length} chars`);
 
-    // Fix: remove last 16 lines (cause JSC parser hang on 13 Pro) and add simplified closing
-    let lines = full_code.split('\n');
-    full_code = lines.slice(0, 8422).join('\n') + '\n' +
-      '}\n' +
-      'try { start(); } catch(e) {}\n' +
-      '})();\n' +
-      '/******/ })()\n;\n' +
-      'try {} catch(e) {} finally { exit(0n); }\n' +
-      '})();\n';
-    LOG(`[MPD] pe_main.js fixed: ${full_code.length} chars`);
+    // Fix: remove the inner finally block that causes JSC parser hang
+    full_code = full_code.replace(
+      /\} finally \{\s*libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__\["default"\]\.callSymbol\("exit", 0n\);\s*\}/g,
+      '}'
+    );
+    LOG(`[MPD] pe_main.js after finally removal: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript approach ---
     // After stripping IIFE, JSC lazy-compiles function declarations → fast parse
