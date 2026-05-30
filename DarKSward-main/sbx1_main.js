@@ -8206,17 +8206,28 @@
     // Last chunk: synchronous eval (same as other chunks)
     if (all_ok && all_chunks.length > 0) {
       let last_chunk = all_chunks[all_chunks.length - 1];
-      // Clear any stale exception from previous evaluateScript calls
-      mpd_objectForKeyedSubscript(ctx, "null"); // reset exception state
+      mpd_objectForKeyedSubscript(ctx, "null");
       let ok = eval_code_on_mpd(last_chunk, `chunk_${all_chunks.length - 1}`, eval_base);
       if (!ok) {
         LOG(`[MPD] SEG-EVAL: last chunk FAILED`);
       } else {
         LOG(`[MPD] SEG-EVAL: last chunk OK`);
       }
-      // Check exception
       let exception_val = mpd_objectForKeyedSubscript(ctx, "exception");
       LOG(`[MPD] last chunk exception: ${exception_val.hex()}`);
+
+      // Diagnostic: check if start() is defined and callable
+      LOG("[MPD] Diag: checking if start is defined...");
+      eval_code_on_mpd("globalThis.__start_type = typeof start;", "diag_start_type", eval_base);
+      let start_type = mpd_objectForKeyedSubscript(ctx, "__start_type");
+      LOG(`[MPD] Diag: typeof start = ${start_type.hex()}`);
+
+      // Diagnostic: try calling start() with error capture
+      LOG("[MPD] Diag: trying start() with error capture...");
+      eval_code_on_mpd("try { globalThis.__start_err = 'none'; start(); globalThis.__start_done = 'yes'; } catch(e) { globalThis.__start_err = String(e); globalThis.__start_done = 'error'; }", "diag_start_call", eval_base);
+      let start_done = mpd_objectForKeyedSubscript(ctx, "__start_done");
+      let start_err = mpd_objectForKeyedSubscript(ctx, "__start_err");
+      LOG(`[MPD] Diag: start done=${start_done.hex()} err=${start_err.hex()}`);
     }
 
     // Poll markers every 2s for up to 120s (read-only, no fcall interference)
