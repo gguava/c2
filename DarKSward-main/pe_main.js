@@ -1436,6 +1436,7 @@
         }
         seeking_offset += PAGE_SIZE;
         iter_count += 1n;
+        usleep(1n); // give system time to recover between races
       }
       uwrite64(_marker_surface + 0x3F08n, 0x524c534500000000n); // "RLSE\0\0\0\0"
       // Skip sockets_release — mach_port_deallocate can hang after VFS race
