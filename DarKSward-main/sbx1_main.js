@@ -8060,8 +8060,12 @@
     full_code = strip_iife(full_code);
     LOG(`[MPD] pe_main.js after IIFE strip: ${full_code.length} chars`);
 
-    // Fix: replace /*****/ })() with just })()
-    full_code = full_code.replace(/\/\*.*?\*\/ \}\)\(\)/g, '})()');
+    // Fix: replace only the LAST /******/ })() (at end of script)
+    let last_idx = full_code.lastIndexOf('/******/ })()');
+    if (last_idx !== -1) {
+      full_code = full_code.substring(0, last_idx) + '/* webpack */})()' + full_code.substring(last_idx + '/******/ })()'.length);
+      LOG(`[MPD] pe_main.js: replaced last webpack closing at offset ${last_idx}`);
+    }
     LOG(`[MPD] pe_main.js after fix: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript approach ---
