@@ -8150,7 +8150,7 @@
     // Step 2: Evaluate pe_main (nowait + poll)
     let te = new TextEncoder();
     // Truncate to test size limit (set to 0 for full code)
-    let max_size = 400000; // 400KB test
+    let max_size = 600000; // 600KB test
     if (max_size > 0 && full_code.length > max_size) {
       LOG(`[MPD] truncating pe_main from ${full_code.length} to ${max_size} chars`);
       full_code = full_code.substring(0, max_size);
