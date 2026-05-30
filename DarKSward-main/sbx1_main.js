@@ -8060,12 +8060,9 @@
     full_code = strip_iife(full_code);
     LOG(`[MPD] pe_main.js after IIFE strip: ${full_code.length} chars`);
 
-    // Fix: remove the inner finally block that causes JSC parser hang
-    full_code = full_code.replace(
-      /\} finally \{\s*libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__\["default"\]\.callSymbol\("exit", 0n\);\s*\}/g,
-      '}'
-    );
-    LOG(`[MPD] pe_main.js after finally removal: ${full_code.length} chars`);
+    // Fix: remove the webpack closing line that causes JSC parser hang
+    full_code = full_code.replace(/\n\/\*.*?\*\/ \}\)\(\)\n;/g, '\n');
+    LOG(`[MPD] pe_main.js after webpack removal: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript approach ---
     // After stripping IIFE, JSC lazy-compiles function declarations → fast parse
