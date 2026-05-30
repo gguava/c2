@@ -8131,9 +8131,8 @@
     for (let i = 0; i < all_chunks.length; i++) {
       let chunk = all_chunks[i];
       if (i === 0) {
-        // Inject START marker at the very beginning of first chunk
-        // Tests if evaluateScript code actually executes
-        chunk = 'uwrite64(' + sa_hex + ' + 0x3F00n, 0x5354415254000000n);\n' + chunk;
+        // Test multiple marker approaches
+        chunk = 'globalThis.__chunk0_marker = 0x5354415254n;\n' + chunk;
         LOG(`[MPD] First chunk inject: ${chunk.length}B (was ${all_chunks[0].length}B)`);
       }
       let ok = eval_code_on_mpd(chunk, `chunk_${i}`, eval_base);
@@ -8147,6 +8146,9 @@
 
     if (all_ok) {
       LOG("[MPD] EVAL: all chunks OK — checking markers...");
+      // Check if chunk0 marker was set
+      let c0m = mpd_objectForKeyedSubscript(ctx, "__chunk0_marker");
+      LOG(`[MPD] chunk0 marker: ${c0m.hex()} (expect 0x5354415254 = START)`);
     }
 
     // Poll markers
