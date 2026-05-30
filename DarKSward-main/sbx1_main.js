@@ -8150,14 +8150,18 @@
     // Step 2: Evaluate pe_main (nowait + poll)
     let te = new TextEncoder();
 
-    // Test: take 99.8% and pad with comments to reach 778KB
-    let target_size = 778594; // original size after IIFE strip
-    full_code = full_code.substring(0, Math.floor(full_code.length * 0.998));
-    while (full_code.length < target_size) {
-      full_code += '\n// padding\n';
-    }
-    full_code = full_code.substring(0, target_size); // exact size
-    LOG(`[MPD] padded to ${full_code.length} chars`);
+    // Test: 99.8% + minimal closing (no catch/finally)
+    full_code = full_code.substring(0, Math.floor(full_code.length / 0.998 * 0.998));
+    // Find the actual 99.8% point (8422 lines)
+    let lines = full_code.split('\n');
+    full_code = lines.slice(0, 8422).join('\n') + '\n' +
+      '}\n' +  // close start() function
+      'try { start(); } catch(e) {}\n' +
+      '})();\n' +
+      '/******/ })()\n;\n' +
+      'try {} catch(e) {}\n' +
+      '})();\n';
+    LOG(`[MPD] minimal closing: ${full_code.length} chars`);
 
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
