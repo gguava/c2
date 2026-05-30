@@ -8179,6 +8179,15 @@
       code_to_split = code_to_split.substring(0, last_exit_idx) + '/* exit(0n) removed */' + code_to_split.substring(last_exit_idx + 9);
     }
     LOG(`[MPD] Code after exit removal: ${code_to_split.length} chars`);
+
+    // Inject diagnostic marker into start() function
+    // After "function start() {", add a globalThis marker write
+    code_to_split = code_to_split.replace(
+      'function start() {\n',
+      'function start() {\n  globalThis.__start_entered = true;\n'
+    );
+    LOG(`[MPD] Code after start() injection: ${code_to_split.length} chars`);
+
     let pos = 0;
     while (pos < code_to_split.length) {
       let end = Math.min(pos + MAX_CHUNK, code_to_split.length);
@@ -8222,12 +8231,16 @@
       let start_type = mpd_objectForKeyedSubscript(ctx, "__start_type");
       LOG(`[MPD] Diag: typeof start = ${start_type.hex()}`);
 
+      // Check if start() was entered (marker injected into function body)
+      let start_entered = mpd_objectForKeyedSubscript(ctx, "__start_entered");
+      LOG(`[MPD] Diag: __start_entered = ${start_entered.hex()} (non-zero = true)`);
+
       // Diagnostic: try calling start() with error capture
       LOG("[MPD] Diag: trying start() with error capture...");
-      eval_code_on_mpd("try { globalThis.__start_err = 'none'; start(); globalThis.__start_done = 'yes'; } catch(e) { globalThis.__start_err = String(e); globalThis.__start_done = 'error'; }", "diag_start_call", eval_base);
-      let start_done = mpd_objectForKeyedSubscript(ctx, "__start_done");
-      let start_err = mpd_objectForKeyedSubscript(ctx, "__start_err");
-      LOG(`[MPD] Diag: start done=${start_done.hex()} err=${start_err.hex()}`);
+      eval_code_on_mpd("try { globalThis.__start_err2 = 'none'; start(); globalThis.__start_done2 = 'yes'; } catch(e) { globalThis.__start_err2 = String(e); globalThis.__start_done2 = 'error'; }", "diag_start_call", eval_base);
+      let start_done2 = mpd_objectForKeyedSubscript(ctx, "__start_done2");
+      let start_err2 = mpd_objectForKeyedSubscript(ctx, "__start_err2");
+      LOG(`[MPD] Diag: start done2=${start_done2.hex()} err2=${start_err2.hex()}`);
     }
 
     // Poll markers every 2s for up to 120s (read-only, no fcall interference)
