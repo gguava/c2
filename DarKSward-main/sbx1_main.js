@@ -8184,7 +8184,7 @@
     // After "function start() {", add a globalThis marker write
     code_to_split = code_to_split.replace(
       'function start() {\n',
-      'function start() {\n  globalThis.__start_entered = true;\n'
+      'function start() {\n  globalThis.__start_entered = true;\n  globalThis.__start_xnu = typeof xnuVersion;\n  globalThis.__start_driver = typeof libs_Driver_Driver__WEBPACK_IMPORTED_MODULE_7__;\n  globalThis.__start_chain = typeof libs_Chain_Chain__WEBPACK_IMPORTED_MODULE_1__;\n'
     );
     LOG(`[MPD] Code after start() injection: ${code_to_split.length} chars`);
 
@@ -8234,6 +8234,14 @@
       // Check if start() was entered (marker injected into function body)
       let start_entered = mpd_objectForKeyedSubscript(ctx, "__start_entered");
       LOG(`[MPD] Diag: __start_entered = ${start_entered.hex()} (non-zero = true)`);
+      let start_xnu = mpd_objectForKeyedSubscript(ctx, "__start_xnu");
+      let start_driver = mpd_objectForKeyedSubscript(ctx, "__start_driver");
+      let start_chain = mpd_objectForKeyedSubscript(ctx, "__start_chain");
+      LOG(`[MPD] Diag: xnu=${start_xnu.hex()} driver=${start_driver.hex()} chain=${start_chain.hex()}`);
+
+      // Check if xnuVersion was set
+      let xnu_ver = mpd_objectForKeyedSubscript(ctx, "xnuVersion");
+      LOG(`[MPD] Diag: xnuVersion = ${xnu_ver.hex()}`);
 
       // Diagnostic: try calling start() with error capture
       LOG("[MPD] Diag: trying start() with error capture...");
