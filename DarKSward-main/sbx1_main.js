@@ -8153,8 +8153,16 @@
     eval_code_on_mpd("var __scope_test_a = 42;", "scope_test_a", eval_base);
     eval_code_on_mpd("var __scope_test_b = __scope_test_a + 1; uwrite64(surface_address + 0x3F00n, BigInt(__scope_test_b));", "scope_test_b", eval_base);
     let scope_result = uread64(surface_address + 0x3F00n);
-    LOG(`[MPD] Scope test result: ${scope_result.hex()} (expect 0x2b = 43)`);
-    uwrite64(surface_address + 0x3F00n, 0n); // clear marker
+    LOG(`[MPD] Scope test var: ${scope_result.hex()} (expect 0x2b)`);
+    uwrite64(surface_address + 0x3F00n, 0n);
+
+    // Test globalThis persistence
+    LOG("[MPD] Scope test: evaluating globalThis test...");
+    eval_code_on_mpd("globalThis.__gscope_a = 99;", "gscope_test_a", eval_base);
+    eval_code_on_mpd("uwrite64(surface_address + 0x3F00n, BigInt(globalThis.__gscope_a));", "gscope_test_b", eval_base);
+    let gscope_result = uread64(surface_address + 0x3F00n);
+    LOG(`[MPD] Scope test globalThis: ${gscope_result.hex()} (expect 0x63 = 99)`);
+    uwrite64(surface_address + 0x3F00n, 0n);
 
     // Split the entire code into ~50KB segments for incremental evaluateScript
     // JSC accumulates declarations across evaluateScript calls in the same JSContext
