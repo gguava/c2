@@ -8150,6 +8150,12 @@
     // Step 2: Evaluate pe_main (nowait + poll)
     let te = new TextEncoder();
 
+    // Test: replace the inner finally block with direct call
+    full_code = full_code.replace(
+      /finally\s*\{\s*libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__\["default"\]\.callSymbol\("exit", 0n\);\s*\}/g,
+      '{ libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n); }'
+    );
+
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
     let code_len = BigInt(code_bytes.length);
