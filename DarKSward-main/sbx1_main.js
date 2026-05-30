@@ -8173,6 +8173,15 @@
     LOG("[MPD] pe_main evaluateScript (nowait + poll)...");
     mpd_evaluateScript_nowait(ctx, pe_main_cfstr);
 
+    // Check for exception after a short delay
+    usleep(500000n); // 500ms
+    let exception_val = mpd_objectForKeyedSubscript(ctx, "exception");
+    LOG(`[MPD] pe_main exception check: ${exception_val.hex()}`);
+    if (exception_val != 0n) {
+      let exception_str = mpd_objectForKeyedSubscript(ctx, "exception.toString()");
+      LOG(`[MPD] pe_main exception: ${exception_str}`);
+    }
+
     // Poll markers every 2s for up to 120s (read-only, no fcall interference)
     let poll_start = Date.now();
     let pe_marker0 = 0n;
