@@ -8158,8 +8158,6 @@
       '}\n' +           // close start() function
       '})();\n' +       // close IIFE
       '/******/ })()\n;\n';  // close webpack wrapper
-    full_code = lines.slice(0, test_lines).join('\n') + '\n})()\n';
-    LOG(`[MPD] binary search: testing first ${test_lines} of ${lines.length} lines`);
 
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
