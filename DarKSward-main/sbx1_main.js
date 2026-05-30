@@ -8104,11 +8104,13 @@
       return true;
     }
     function eval_code_on_mpd(code_str, label, offset) {
+      LOG(`[MPD] eval_code_on_mpd: ${label} ${code_str.length} chars`);
       let te2 = new TextEncoder();
       let bytes = te2.encode(code_str);
       let byteLen = BigInt(bytes.length);
       let woff = 0;
       if (!mpd_fcall_health_check()) { LOG(`[MPD] EVAL: fcall dead ${label}`); return false; }
+      LOG(`[MPD] eval: writing ${bytes.length} bytes to IOSurface...`);
       while (woff < bytes.length) {
         let sz = BigInt(Math.min(bytes.length - woff, Number(chunk_size)));
         for (let i = 0; i < Number(sz); i++) fast_scratchpad_u8[i] = bytes[woff + i];
@@ -8119,8 +8121,10 @@
       let remote = surface_address_remote + offset;
       let cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, remote, byteLen, kCFStringEncodingUTF8, 0n);
       let lenCheck = mpd_fcall(CFSTRINGGETLENGTH, cfstr);
-      if (lenCheck === 0xdeadn || lenCheck === 0n) return false;
+      LOG(`[MPD] eval: cfstr=${cfstr.hex()} len=${lenCheck}`);
+      if (lenCheck === 0xdeadn || lenCheck === 0n) { LOG(`[MPD] EVAL: CFString failed ${label}`); return false; }
       mpd_evaluateScript(ctx, cfstr);
+      LOG(`[MPD] eval: ${label} done`);
       return true;
     }
 
