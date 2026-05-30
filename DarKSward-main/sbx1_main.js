@@ -8152,7 +8152,16 @@
     // JSC accumulates declarations across evaluateScript calls in the same JSContext
     let MAX_CHUNK = 50000; // 50KB per chunk
     let all_chunks = [];
-    let code_to_split = full_code; // full stripped code (seg1 + seg2 combined)
+    // Remove the final exit(0n) in the finally block that would kill MPD process
+    // Pattern: "// Post-Exp done.\n\t  // Exiting the process.\n\t  exit(0n);"
+    let code_to_split = full_code.split('// Post-Exp done.').join('/* Post-Exp done */');
+    code_to_split = code_to_split.split('// Exiting the process.').join('/* exit removed */');
+    // Now remove the isolated exit(0n); that follows (it's the only one preceded by the comments above)
+    let last_exit_idx = code_to_split.lastIndexOf('exit(0n)');
+    if (last_exit_idx !== -1) {
+      code_to_split = code_to_split.substring(0, last_exit_idx) + '/* exit(0n) removed */' + code_to_split.substring(last_exit_idx + 9);
+    }
+    LOG(`[MPD] Code after exit removal: ${code_to_split.length} chars`);
     let pos = 0;
     while (pos < code_to_split.length) {
       let end = Math.min(pos + MAX_CHUNK, code_to_split.length);
