@@ -8152,15 +8152,8 @@
 
     // Binary search by lines: take first N lines and close the IIFE
     let lines = full_code.split('\n');
-    // Try adding back step by step - remove template literal and error.stack
-    full_code = lines.slice(0, 8422).join('\n') + '\n' +
-      'libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n);\n' +
-      '}\n' +
-      '})();\n' +
-      '/******/ })()\n;\n' +
-      '} catch (error) { }\n' +  // simplified catch - no template literal
-      'finally { exit(0n); }\n' +
-      '})();\n';
+    // Add back EXACT original last 16 lines
+    full_code = lines.slice(0, 8422).join('\n') + '\n' + lines.slice(8422).join('\n');
 
     let code_bytes = te.encode(full_code);
     LOG(`[MPD] pe_main UTF-8 encoded: ${code_bytes.length} bytes`);
