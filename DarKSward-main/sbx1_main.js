@@ -8128,9 +8128,10 @@
       return true;
     }
 
-    // Inject: simple globalThis test + uwrite64 test
+    // Inject: test uwrite8 (uses different arrays) + typeof checks
     let sa_str = surface_address.toString();
-    all_chunks[0] = 'globalThis.__marker_test = 0x42424242n;\n' + all_chunks[0];
+    all_chunks[0] = 'globalThis.__t1 = typeof uwrite64;\nglobalThis.__t2 = typeof control_array;\nglobalThis.__t3 = typeof rw_array;\nglobalThis.__t4 = typeof func_resolve;\ntry { uwrite8(' + sa_str + 'n + 0x3F00n, 0x41n); globalThis.__t5 = "u8ok"; } catch(e) { globalThis.__t5 = "u8err"; }\n' + all_chunks[0];
+    uwrite8(surface_address + 0x3F00n, 0n); // clear marker
 
     uwrite64(surface_address + 0x3F00n, 0n); // clear marker
 
