@@ -8146,13 +8146,54 @@
     let eval_base = 0x40000n;
     let chunk_size = 0x40000n;
 
-    // Segment 1: header + webpack IIFE (modules + runtime) — synchronous eval
-    LOG(`[MPD] Evaluating segment 1 (${seg1.length} chars)...`);
-    let seg1_ok = eval_code_on_mpd(seg1, 'pe_main_seg1', eval_base);
-    if (!seg1_ok) {
-      LOG("[MPD] SEG-EVAL: segment 1 FAILED, aborting");
-    } else {
-      LOG("[MPD] SEG-EVAL: segment 1 OK");
+    // Segment 1: header declarations — use nowait + poll to avoid blocking MPD thread
+    // Append a marker write to detect completion
+    let seg1_with_marker = seg1 + `\nuwrite64(surface_address + 0x3F00n, 0x534547314f4b0000n); // "SEG1OK\\0\\0"\n`;
+    LOG(`[MPD] Evaluating segment 1 (${seg1_with_marker.length} chars, nowait + poll)...`);
+    {
+      let te1 = new TextEncoder();
+      let bytes1 = te1.encode(seg1_with_marker);
+      let len1 = BigInt(bytes1.length);
+      let off1 = eval_base;
+      let wo1 = 0;
+      while (wo1 < bytes1.length) {
+        let sz = BigInt(Math.min(bytes1.length - wo1, Number(chunk_size)));
+        for (let i = 0; i < Number(sz); i++) fast_scratchpad_u8[i] = bytes1[wo1 + i];
+        gpu_fcall(MEMCPY, surface_address + off1 + BigInt(wo1), fast_scratchpad, sz);
+        wo1 += Number(sz);
+      }
+      uwrite8(surface_address + off1 + len1, 0n);
+      let remote1 = surface_address_remote + off1;
+      let cfstr1 = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, remote1, len1, kCFStringEncodingUTF8, 0n);
+      let lenCheck1 = mpd_fcall(CFSTRINGGETLENGTH, cfstr1);
+      LOG(`[MPD] seg1 CFString: ${cfstr1.hex()} len=${lenCheck1}`);
+      if (lenCheck1 === 0xdeadn || lenCheck1 === 0n) {
+        LOG("[MPD] SEG-EVAL: seg1 CFString FAILED");
+      } else {
+        // Clear the marker before eval
+        uwrite64(surface_address + 0x3F00n, 0n);
+        mpd_evaluateScript_nowait(ctx, cfstr1);
+        // Poll for completion marker (max 30s)
+        let seg1_start = Date.now();
+        while (Date.now() - seg1_start < 30000) {
+          let marker = uread64(surface_address + 0x3F00n);
+          if (marker === 0x534547314f4b0000n) {
+            LOG(`[MPD] SEG-EVAL: segment 1 OK (${Date.now() - seg1_start}ms)`);
+            break;
+          }
+          let elapsed = Date.now() - seg1_start;
+          if (elapsed > 5000 && elapsed % 5000 < 200) {
+            LOG(`[MPD] seg1 poll ${elapsed}ms: marker=${marker.hex()}`);
+          }
+          // Busy wait 100ms
+          let w = Date.now();
+          while (Date.now() - w < 100) {}
+        }
+        let final_marker = uread64(surface_address + 0x3F00n);
+        if (final_marker !== 0x534547314f4b0000n) {
+          LOG(`[MPD] SEG-EVAL: segment 1 TIMEOUT, marker=${final_marker.hex()}`);
+        }
+      }
     }
 
     // Segment 2: split into ~200KB chunks to avoid fcall timeout on CFString creation
