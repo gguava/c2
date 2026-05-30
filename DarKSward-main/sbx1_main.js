@@ -8152,7 +8152,7 @@
 
     // Binary search by lines: take first N lines and close the IIFE
     let lines = full_code.split('\n');
-    let test_lines = 7909; // try first 93.75% of 8440 lines
+    let test_lines = 8173; // try first 96.875% of 8440 lines
     full_code = lines.slice(0, test_lines).join('\n') + '\n})()\n';
     LOG(`[MPD] binary search: testing first ${test_lines} of ${lines.length} lines`);
 
