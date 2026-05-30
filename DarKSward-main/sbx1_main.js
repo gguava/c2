@@ -8072,9 +8072,9 @@
     }
     LOG(`[MPD] Split into ${all_chunks.length} chunks`);
 
-    // Inject uwrite64 test into first chunk: write 0xAAAA to IOSurface via uwrite64
+    // Inject uwrite64 test into first chunk with error capture
     let sa_val = surface_address;
-    all_chunks[0] = 'uwrite64(' + sa_val.toString() + 'n + 0x3F00n, 0x4141414141414141n);\n' + all_chunks[0];
+    all_chunks[0] = 'try { uwrite64(' + sa_val.toString() + 'n + 0x3F00n, 0x4141414141414141n); globalThis.__uw_err = "ok"; } catch(e) { globalThis.__uw_err = String(e); }\n' + all_chunks[0];
 
     // Clear marker before eval
     uwrite64(surface_address + 0x3F00n, 0n);
@@ -8100,7 +8100,8 @@
 
     // Check if uwrite64 worked
     let marker = uread64(surface_address + 0x3F00n);
-    LOG(`[MPD] After eval: IOSurface[0x3F00]=${marker.hex()} (expect 0xAAAA = uwrite64 OK, 0x0 = uwrite64 FAILED)`);
+    let uw_err = mpd_objectForKeyedSubscript(ctx, "__uw_err");
+    LOG(`[MPD] After eval: IOSurface[0x3F00]=${marker.hex()} uw_err=${uw_err.hex()} (0xAAAA=uwrite OK, 0x0=FAILED)`);
 
     LOG("[MPD] EVAL done — polling markers...");
 
