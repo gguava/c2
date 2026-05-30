@@ -8126,10 +8126,12 @@
     }
     LOG(`[MPD] Split into ${all_chunks.length} chunks: ${all_chunks.map(c => (c.length/1024).toFixed(0) + 'KB').join(', ')}`);
 
-    // Inject step markers using mpd_write64 (fcall-based, not uwrite64)
-    // This writes directly to IOSurface from the sbx1 side
-    uwrite64(surface_address + 0x3F00n, 0x5354455031000000n); // "STEP1" marker
-    LOG(`[MPD] Wrote STEP1 marker to IOSurface[0x3F00]`);
+    // Inject diagnostics into first chunk
+    all_chunks[0] = 'globalThis.__ca = typeof control_array;\nglobalThis.__ra = typeof rw_array;\nglobalThis.__uw = typeof uwrite64;\n' + all_chunks[0];
+
+    // Write STEP1 marker before eval
+    uwrite64(surface_address + 0x3F00n, 0x5354455031000000n);
+    LOG(`[MPD] Wrote STEP1 marker`);
 
     // Evaluate all chunks
     let all_ok = true;
@@ -8138,9 +8140,12 @@
       if (!ok) { LOG(`[MPD] EVAL: chunk_${i} FAILED`); all_ok = false; break; }
     }
 
-    // Check if the marker changed (pe_main code overwrites it)
     let marker_after = uread64(surface_address + 0x3F00n);
-    LOG(`[MPD] Marker after eval: ${marker_after.hex()} (STEP1=0x5354455031, changed=pe_main wrote it)`);
+    let ca_type = mpd_objectForKeyedSubscript(ctx, "__ca");
+    let ra_type = mpd_objectForKeyedSubscript(ctx, "__ra");
+    let uw_type = mpd_objectForKeyedSubscript(ctx, "__uw");
+    LOG(`[MPD] Types: ca=${ca_type.hex()} ra=${ra_type.hex()} uw=${uw_type.hex()}`);
+    LOG(`[MPD] Marker after: ${marker_after.hex()} (STEP1=${0x5354455031000000n.toString(16)})`);
 
     if (all_ok) {
       LOG("[MPD] EVAL: all chunks OK — waiting for pe_main markers...");
