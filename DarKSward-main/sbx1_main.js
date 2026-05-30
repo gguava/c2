@@ -8126,15 +8126,10 @@
     }
     LOG(`[MPD] Split into ${all_chunks.length} chunks: ${all_chunks.map(c => (c.length/1024).toFixed(0) + 'KB').join(', ')}`);
 
-    // Inject step markers at key points to trace execution
-    all_chunks[0] = 'globalThis.__step = 1;\n' + all_chunks[0];
-    for (let i = 0; i < all_chunks.length; i++) {
-      if (all_chunks[i].includes('\n\tstart();')) {
-        all_chunks[i] = all_chunks[i].replace('\n\tstart();', '\n\tglobalThis.__step = 2;\n\tstart();\n\tglobalThis.__step = 3;');
-        LOG(`[MPD] Injected step 2/3 into chunk_${i}`);
-        break;
-      }
-    }
+    // Inject step markers using mpd_write64 (fcall-based, not uwrite64)
+    // This writes directly to IOSurface from the sbx1 side
+    uwrite64(surface_address + 0x3F00n, 0x5354455031000000n); // "STEP1" marker
+    LOG(`[MPD] Wrote STEP1 marker to IOSurface[0x3F00]`);
 
     // Evaluate all chunks
     let all_ok = true;
@@ -8143,9 +8138,12 @@
       if (!ok) { LOG(`[MPD] EVAL: chunk_${i} FAILED`); all_ok = false; break; }
     }
 
+    // Check if the marker changed (pe_main code overwrites it)
+    let marker_after = uread64(surface_address + 0x3F00n);
+    LOG(`[MPD] Marker after eval: ${marker_after.hex()} (STEP1=0x5354455031, changed=pe_main wrote it)`);
+
     if (all_ok) {
-      let step = mpd_objectForKeyedSubscript(ctx, "__step");
-      LOG(`[MPD] EXEC STEP: ${step.hex()} (1=header OK, 2=start entered, 3=start returned)`);
+      LOG("[MPD] EVAL: all chunks OK — waiting for pe_main markers...");
     }
 
     // Poll markers
