@@ -8131,15 +8131,9 @@
       if (!ok) { LOG(`[MPD] EVAL: chunk_${i} FAILED`); all_ok = false; break; }
     }
 
-    // Check diagnostics
+    // Check result
     let marker = uread64(surface_address + 0x3F00n);
-    let d_uw = mpd_objectForKeyedSubscript(ctx, "__diag_uw");
-    let d_ca = mpd_objectForKeyedSubscript(ctx, "__diag_ca");
-    let d_ra = mpd_objectForKeyedSubscript(ctx, "__diag_ra");
-    let d_mem = mpd_objectForKeyedSubscript(ctx, "__diag_mem");
-    let d_write = mpd_objectForKeyedSubscript(ctx, "__diag_write");
-    LOG(`[MPD] Diag: uwrite64=${d_uw.hex()} ca=${d_ca.hex()} ra=${d_ra.hex()} mem=${d_mem.hex()} write=${d_write.hex()}`);
-    LOG(`[MPD] IOSurface[0x3F00]=${marker.hex()}`);
+    LOG(`[MPD] RESULT: [0x3F00]=${marker.hex()} (0xAAAA=uwrite64 OK, 0x0=FAILED)`);
 
     LOG("[MPD] EVAL done — polling markers...");
 
