@@ -53,7 +53,7 @@
   rw_array = new BigUint64Array(0x1000);
   control_array_8 = new BigUint64Array(0x1000);
   rw_array_8 = new Uint8Array(0x1000);
-  const mem = {
+  mem = {
     addrof: undefined,
     fakeobj: undefined,
     read64: undefined,
