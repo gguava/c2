@@ -8152,20 +8152,18 @@
     globalThis.__sa = surface_address;
     globalThis.__sa_remote = surface_address_remote;
 
-    // Scope test: bare assignment (like pe_stage_1 does)
-    LOG("[MPD] Scope test: bare assignment test...");
-    eval_code_on_mpd("__scope_bare = 77;", "scope_bare_a", eval_base);
-    eval_code_on_mpd("globalThis.__scope_bare_result = __scope_bare;", "scope_bare_b", eval_base);
-    // Read back from the sbx1 context (not from MPD script)
-    let bare_check = mpd_objectForKeyedSubscript(ctx, "__scope_bare");
-    LOG(`[MPD] Scope test bare: ${bare_check.hex()} (expect 0x4d = 77)`);
-    let bare_result = mpd_objectForKeyedSubscript(ctx, "__scope_bare_result");
-    LOG(`[MPD] Scope test bare_result: ${bare_result.hex()} (expect 0x4d = 77)`);
+    // Scope test: function declaration persistence
+    LOG("[MPD] Scope test: function declaration test...");
+    eval_code_on_mpd("function __test_func() { return 55; }", "func_decl_a", eval_base);
+    eval_code_on_mpd("globalThis.__func_test_result = __test_func();", "func_decl_b", eval_base);
+    let func_result = mpd_objectForKeyedSubscript(ctx, "__func_test_result");
+    LOG(`[MPD] Scope test func_decl: ${func_result.hex()} (expect 55 = 0x37)`);
 
-    // Also test if globalThis.__sa is visible
-    eval_code_on_mpd("globalThis.__sa_test = typeof globalThis.__sa;", "sa_test", eval_base);
-    let sa_test = mpd_objectForKeyedSubscript(ctx, "__sa_test");
-    LOG(`[MPD] globalThis.__sa type: ${sa_test.hex()}`);
+    // Also test var function
+    eval_code_on_mpd("var __test_var_func = function() { return 66; };", "var_func_a", eval_base);
+    eval_code_on_mpd("globalThis.__var_func_result = __test_var_func();", "var_func_b", eval_base);
+    let var_func_result = mpd_objectForKeyedSubscript(ctx, "__var_func_result");
+    LOG(`[MPD] Scope test var_func: ${var_func_result.hex()} (expect 66 = 0x42)`);
 
     // Split the entire code into ~50KB segments for incremental evaluateScript
     // JSC accumulates declarations across evaluateScript calls in the same JSContext
