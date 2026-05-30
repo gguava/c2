@@ -8060,8 +8060,16 @@
     full_code = strip_iife(full_code);
     LOG(`[MPD] pe_main.js after IIFE strip: ${full_code.length} chars`);
 
-    // Fix: completely remove the problematic webpack closing line
-    full_code = full_code.replace(/\/\*\*\*\*\/ \}\)\(\)\n;/g, '// webpack closing removed\n');
+    // Fix: comment out the problematic webpack closing line at the end
+    // Find and replace the specific line after the inner IIFE closing
+    let fix_target = '})()\n\n/******/ })()\n;\n';
+    let fix_replacement = '})()\n// webpack closing removed\n;\n';
+    if (full_code.includes(fix_target)) {
+      full_code = full_code.replace(fix_target, fix_replacement);
+      LOG(`[MPD] pe_main.js: replaced webpack closing line`);
+    } else {
+      LOG(`[MPD] pe_main.js: webpack closing pattern not found`);
+    }
     LOG(`[MPD] pe_main.js after fix: ${full_code.length} chars`);
 
     // --- Segmented evaluateScript approach ---
