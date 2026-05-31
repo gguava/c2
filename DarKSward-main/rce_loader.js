@@ -17,10 +17,10 @@ function print(x, reportError = false, dumphex = false) {
         obj.hex = 1
         obj.text = x
     }
-    //let req = Object.entries(obj).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&')
-    //const xhr = new XMLHttpRequest();
-    //xhr.open("GET", "/log.html?" + req , false);
-    //xhr.send(null);
+    let req = Object.entries(obj).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&')
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "/log.html?" + req , false);
+    xhr.send(null);
 }
 function redirect()
 {
