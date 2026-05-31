@@ -7211,9 +7211,7 @@
   }
   function mpd_evaluateScript(obj, jscript) {
     let selector = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
-    // Use 120s timeout — evaluateScript for large scripts (168KB) can take 15+ seconds
-    // Default 15s timeout causes tcall thread corruption when it times out mid-execution
-    return mpd_fcall_internal(OBJC_MSGSEND, obj, selector, jscript, 0n, 0n, 0n, 0n, 0n, false, false, 120000n);
+    return mpd_objc_msgSend(obj, selector, jscript);
   }
   function mpd_evaluateScript_long(obj, jscript, timeout_ms = 120000n) {
     // evaluateScript runs on MPD's fcall thread, blocking all other fcall requests.
@@ -8058,12 +8056,12 @@
 
     // Create CFString using original method
     let cfstr = mpd_create_cfstring(full_code);
-    LOG(`[MPD] CFString via mpd_create_cfstring: ${cfstr.hex()}`);
+    LOG(`[MPD] CFString: ${cfstr.hex()}`);
 
-    // Try synchronous evaluateScript with 120s timeout
-    LOG("[MPD] calling mpd_evaluateScript (sync, 120s timeout)...");
-    mpd_evaluateScript(ctx, cfstr);
-    LOG("[MPD] mpd_evaluateScript returned!");
+    // Fire-and-forget: use nowait_exit like the original code
+    // The 15s default timeout will return "timeout", but tcall thread continues executing
+    mpd_evaluateScript_nowait_exit(ctx, cfstr);
+    LOG("[MPD] pe_main evaluateScript fired (nowait_exit)");
     // Fire-and-forget: use nowait_exit like the original code
     mpd_evaluateScript_nowait_exit(ctx, cfstr);
     LOG("[MPD] pe_main evaluateScript fired (nowait_exit)");
