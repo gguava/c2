@@ -4,10 +4,14 @@ let MessageName;
 
 // Debug: confirm worker is executing
 try {
-    const _dbg_xhr = new XMLHttpRequest();
-    _dbg_xhr.open("GET", "/log.html?" + encodeURIComponent("id=0&text=[WORKER_DEBUG] rce_worker loaded, starting..."), false);
-    _dbg_xhr.send(null);
-} catch(e) {}
+    print("[WORKER_DEBUG] rce_worker loaded, SERVER_LOG=" + typeof SERVER_LOG + " host=" + typeof host);
+} catch(e) {
+    try {
+        const _dbg_xhr = new XMLHttpRequest();
+        _dbg_xhr.open("GET", "/log.html?" + encodeURIComponent("id=0&text=[WORKER_DEBUG] rce_worker loaded, error=" + e), false);
+        _dbg_xhr.send(null);
+    } catch(e2) {}
+}
 
 const no_cow = 1.1;
 const unboxed_arr = [no_cow];

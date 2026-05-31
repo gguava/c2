@@ -78,8 +78,10 @@ if(ios_version == '18,6' || ios_version == '18,6,1' || ios_version == '18,6,2')
 else
     workerCode = getJS(`rce_worker_18.4.js?${Date.now()}`); // local version
 print("[LOADER] ios_version=" + JSON.stringify(ios_version) + " workerCode_len=" + (workerCode ? workerCode.length : 'null'));
+print("[LOADER] workerCode first 100 chars: " + (workerCode ? workerCode.substring(0, 100) : 'null'));
 let workerBlob = new Blob([workerCode],{type:'text/javascript'});
 let workerBlobUrl = URL.createObjectURL(workerBlob);
+print("[LOADER] workerBlobUrl=" + workerBlobUrl);
 (() => {
     function doRedirect() {
       redirect();
@@ -91,6 +93,7 @@ let workerBlobUrl = URL.createObjectURL(workerBlob);
         let worker = null;
         try {
             worker = new Worker(workerBlobUrl);
+            worker.onerror = function(e) { print("[LOADER] Worker ERROR: " + e.message + " at " + e.filename + ":" + e.lineno); };
             print("[LOADER] Worker created successfully");
         } catch(e) {
             print("[LOADER] Worker creation FAILED: " + e);
@@ -116,6 +119,7 @@ let workerBlobUrl = URL.createObjectURL(workerBlob);
         document.body.appendChild(iframe);
         async function message_handler(e) {
         const data = e.data;
+        print("[LOADER] message from worker: " + (data ? JSON.stringify(data).substring(0, 200) : "null"));
         switch (data.type) {
             case 'redirect':
             {
@@ -183,10 +187,11 @@ let workerBlobUrl = URL.createObjectURL(workerBlob);
         try
         {
             eval(rceCode);
+            print("[LOADER] rceCode eval success, length=" + (rceCode ? rceCode.length : 'null'));
         }
         catch(e)
         {
-            //print("Got exception while running rce: " + e);
+            print("[LOADER] rceCode eval FAILED: " + e);
         }
         let desiredHost = "";
         desiredHost = localHost;
