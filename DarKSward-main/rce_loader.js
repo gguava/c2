@@ -88,7 +88,13 @@ let workerBlobUrl = URL.createObjectURL(workerBlob);
         const randomValues = new Uint32Array(32);
         const begin = Date.now();
         const origin = location.origin;
-        const worker = new Worker(workerBlobUrl);
+        let worker = null;
+        try {
+            worker = new Worker(workerBlobUrl);
+            print("[LOADER] Worker created successfully");
+        } catch(e) {
+            print("[LOADER] Worker creation FAILED: " + e);
+        }
         const dlopen_workers = [];
         async function prepare_dlopen_workers() {
         for (let i = 1; i <= 2; ++i) {
