@@ -8075,6 +8075,9 @@
     let remote = surface_address_remote + code_offset;
     let cfstr = mpd_fcall(CFSTRINGCREATEWITHBYTES, kCFAllocatorDefault, remote, code_len, kCFStringEncodingUTF8, 0n);
     LOG(`[MPD] CFString: ${cfstr.hex()} len=${code_len}`);
+    // Reset fcall mechanism before nowait_exit
+    setup_nativefcall_fcall();
+    LOG("[MPD] fcall reinit done, firing nowait_exit...");
     // Fire-and-forget: use nowait_exit like the original code
     mpd_evaluateScript_nowait_exit(ctx, cfstr);
     LOG("[MPD] pe_main evaluateScript fired (nowait_exit)");
