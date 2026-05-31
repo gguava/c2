@@ -8266,25 +8266,17 @@
         gpu_slow_write64(signPointerSelf, 0x80010000_00000000n | ctx >> 48n << 32n);
         return gpu_fcall(signPointer, signPointerSelf, ctx, ptr);
       }
-      let gpu_read_timeout_ms = 0; // 0 = no timeout; >0 = timeout per spin-wait (for kernel scan)
-      let gpu_read_timed_out = false;
       function gpu_fcall(pc, ...args) {
         if (!cache.has(pc)) {
           cache.set(pc, gpu_pacia(pc.noPAC(), 0n));
         }
         const signed_pc = cache.get(pc);
-        gpu_read_timed_out = false;
-        let _deadline = gpu_read_timeout_ms > 0 ? performance.now() + gpu_read_timeout_ms : 0;
-        function _check_timeout() {
-          if (gpu_read_timeout_ms > 0 && performance.now() > _deadline) { gpu_read_timed_out = true; return true; }
-          return false;
-        }
         stack_u64[0x80008 / 8] = pacib_gadget_loop_2_0x80010;
         x19_f64[8 / 8] = MAGIC;
         x20_u64[0x10 / 8] = paciza_gadget_loop_2;
         performance.now();
         x19_u64[0 / 8] = paciza_gadget_control_2;
-        while (x19_f64[8 / 8] === MAGIC) { if (_check_timeout()) return 0n; }
+        while (x19_f64[8 / 8] === MAGIC);
         x20_u64[0x20 / 8] = signed_pc;
         x20_u64[0x28 / 8] = 0n;
         stack_u64[0x80018 / 8] = pacib_gadget_loop_1_0x80020;
@@ -8292,7 +8284,7 @@
         x19_u64[0 / 8] = paciza_gadget_loop_1;
         performance.now();
         x20_u64[0x10 / 8] = paciza_gadget_control_3;
-        while (x19_f64[0x20 / 8] === MAGIC) { if (_check_timeout()) return 0n; }
+        while (x19_f64[0x20 / 8] === MAGIC);
         for (let i = 0; i < args.length && i < 8; ++i) {
           stack_u64[0x80098 / 8 - i] = args[i];
         }
@@ -8304,20 +8296,19 @@
         x20_u64[0x10 / 8] = paciza_gadget_loop_2;
         performance.now();
         x19_u64[0 / 8] = paciza_gadget_set_all_registers;
-        while (x19_f64[8 / 8] === MAGIC) { if (_check_timeout()) return 0n; }
+        while (x19_f64[8 / 8] === MAGIC);
         stack_u64[0x800b0 / 8] = gpu_stack + 0x80000n;
         stack_u64[0x800b8 / 8] = pacib_gadget_loop_1_0x800c0;
         x19_f64[0x20 / 8] = MAGIC;
         x19_u64[0 / 8] = paciza_gadget_loop_1;
         performance.now();
         x20_u64[0x10 / 8] = paciza_gadget_control_3_4;
-        while (x19_f64[0x20 / 8] === MAGIC) { if (_check_timeout()) return 0n; }
+        while (x19_f64[0x20 / 8] === MAGIC);
         return x19_u64[0x20 / 8];
       }
       cache.set(offsets.memcpy, gpu_pacia0(offsets.memcpy, 0n));
       function gpu_read64(addr) {
         gpu_fcall(offsets.memcpy, fast_scratchpad, addr, 8n);
-        if (gpu_read_timed_out) return 0n;
         return fast_scratchpad_u64[0];
       }
       function gpu_write64(addr, value) {
@@ -8402,7 +8393,7 @@
         const gpuFcallDisableSleep = gpu_fcall_disable_sleep;
         const addrof = p.addrof;
         const sc_slide = p.slide;
-        const sbx1_script = getJS('/sbx1_main.js?v=' + Date.now());
+        const sbx1_script = getJS('/sbx1_main.js');
         eval(sbx1_script);
         LOG('Restore bmalloc metadata after emptyString Corruption');
         gpu_write64(offsets.emptyString + 0x68n, 0x300000005n);

@@ -1,0 +1,395 @@
+[01:09:43] HTTP server running on http://0.0.0.0:8000
+[01:09:43] Logs saved to /tmp/worker_log.txt
+[01:09:43] --------------------------------------------------
+[01:09:43] Ready - request Host header determines server address
+[01:09:48] 192.168.10.190 GET /
+[01:09:48] 192.168.10.190 GET /frame.html
+[01:09:48] 192.168.10.190 GET /rce_loader.js
+[01:09:48] 192.168.10.190 GET /rce_worker_18.6.js
+[01:09:48] 192.168.10.190 GET /rce_module_18.6.js
+[01:09:48] 192.168.10.190 GET /log.html
+[01:09:48]   WORKER: [5ms]     inside stage1_rce from worker
+[01:09:48] 192.168.10.190 GET /log.html
+[01:09:48]   WORKER: [126ms]   begin
+[01:09:48] 192.168.10.190 GET /log.html
+[01:09:48]   WORKER: [138ms]   try aar/w
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [536ms]   failed _make_rw ... retry
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [656ms]   Failed rce, retrying if possible
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [661ms]   begin
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [666ms]   try aar/w
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [734ms]   success with 3 unit tries
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [838ms]   inside stage1_prim
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [843ms]   after setting up prims
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [848ms]   after gc disable
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [851ms]   jsc_base now: 0x19e43e000
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [855ms]   ios_version: 18,6,1
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [859ms]   pthread_create_got: 0x1f34969c0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [863ms]   pthread_create: 0x21136e988
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [867ms]   libsystem_pthread_base: 0x211368000
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [870ms]   libsystem_pthread_linkedit: 0x27218c000
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [874ms]   device_model: iPhone14,3_22G90
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [878ms]   slide: 0x4340000
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [882ms]   contexts_lenght:0x8
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [885ms]   worker: 0x10e0200b0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [889ms]   butterfly:0x10d844a48
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [893ms]   Finished stage1 prim succesfully
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [898ms]   Finished stage2 prims succesfully, rce done
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [921ms]   dlopen prepared from worker
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [925ms]   contexts: 0x10c65c190
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [929ms]   contexts_length: 0x10
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [932ms]   defaultLoader: 0x0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [936ms]   wrappedBitmap: 0x10e038110
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [939ms]   imageBuffer: 0x10d10e800
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [943ms]   wrappedBitmap: 0x10e038740
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [947ms]   imageBuffer: 0x10d112a00
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [950ms]   Load TextToSpeech
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [958ms]   TextToSpeech Loaded
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [962ms]   NSBundleTables: 0x102d52860
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [965ms]   loadedFrameworks: 0x102d52990
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [969ms]   loadedFrameworks_length: 0x4
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [973ms]   loadedFrameworks_buffer: 0x140008240
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [977ms]   bundle[2]: 0x102d59500
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [981ms]   bundle[3]: 0x140a33980
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [987ms]   TextToSpeech_NSBundle: 0x140a33980
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [992ms]   TextToSpeech_CFBundle: 0x140ae07e0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [997ms]   worker.thread: 0x10c0ab400
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1001ms]  runtimeState: 0x1f1716be0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1007ms]  runtimeState_vtable: 0x1f69d0ab0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1012ms]  dyld_emptySlot: 0x1ad973b6c
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1016ms]  runtimeStateLock: 0x16d57b468
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1021ms]  p_InterposeTupleAll_buffer: 0x1f1716c98
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1027ms]  stack_bottom: 0x16dc93000
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1032ms]  stack_top: 0x16dc10000
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1037ms]  dyld_offset: 0x-4340000
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1042ms]  p.dlopen_from_lambda_ret: 0x1ad931fc8
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1048ms]  0xf94007681400000f
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1053ms]  index:526952
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1057ms]  search_result:0x16dc90a68
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1062ms]  loader:0x16dc90ae0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1067ms]  interposingTuples_data_ptr:0x402004130
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1074ms]  prev_metadata_data_ptr:0x4020241c0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1080ms]  metadata_data_ptr:0x4020241e0
+[01:09:49] 192.168.10.190 GET /log.html
+[01:09:49]   WORKER: [1085ms]  going to load AVSpeechSynthesisVoice
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1434ms]  succeeded to load
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1442ms]  check_dlopen2
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1447ms]  worker.thread: 0x10c0ab880
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1452ms]  stack_bottom: 0x16dd1f000
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1455ms]  stack_top: 0x16dc9c000
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1458ms]  index:527240
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1464ms]  search_result:0x16dd1cb88
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1470ms]  loader:0x16dd1cc00
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1474ms]  metadata_data_ptr:0x402024200
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1482ms]  InterposeTupleAll.size has been written
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1487ms]  initMediaAccessibilityMACaptionAppearanceGetDisplayType: 0xaf54138199b3ce48
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1490ms]  paciza_PAL_initPKContact: 0x4846640199e5be3c
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1496ms]  paciza_invoker: 0x7d6d7a8240e038b4
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1501ms]  paciza_security_invoker_1: 0x223c9c818f92a930
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1504ms]  paciza_security_invoker_2: 0x2200b2818f93ec00
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1509ms]  paciza_dlopen: 0xb75fcf81b176e7b8
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1514ms]  paciza_dlsym: 0x98725e81b176fa34
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1519ms]  paciza_signPointer: 0xdc0b7e81ad93d3e4
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1523ms]  libsystem_pthread: 0x325603d3cdf990
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1527ms]  libsystem_malloc: 0x4b2b83d3c5b630
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1530ms]  signed_pthread_create: 0x6216b9021136e988
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1534ms]  paciza_malloc: 0x513e43819756c03c
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1539ms]  gadget_control_1:0x2430612ec
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1544ms]  gadget_control_2:0x1b176cc28
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1549ms]  gadget_control_3: 0x22335e150
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1553ms]  gadget_loop_1: 0x18a9485dc
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1556ms]  gadget_loop_2: 0x211319ce8
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1560ms]  gadget_loop_3: 0x189079f1c
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1564ms]  gadget_set_all_registers: 0x21209216c
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1569ms]  paciza_gadget_loop_1: 0xb0c8e818a9485dc
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1572ms]  paciza_gadget_loop_2: 0x7341278211319ce8
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1576ms]  paciza_gadget_loop_3: 0xb9620c8189079f1c
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1580ms]  paciza_gadget_control_2: 0x77543681b176cc28
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1584ms]  paciza_gadget_control_3: 0x975b8e022335e150
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1587ms]  paciza_gadget_control_3_4: 0x141b48022335e154
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1592ms]  paciza_gadget_set_all_registers: 0xf171fa821209216c
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1596ms]  WebContent fcall thread has been spawned!!
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1599ms]  pthread_node:0x16ddab000
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1603ms]  jop_stack_top:0x16dd28000
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1607ms]  jop_stack_bottom:0x16ddb0000
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1611ms]  x19: 0x40300c100
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1615ms]  x22: 0x402024280
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1618ms]  x20: 0x40206c130
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1621ms]  stack: 0x402400000
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1625ms]  paciza_gadget_control_1: 0xbd3a6502430612ec
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1628ms]  pacib_gadget_loop_1_0x80020: 0xa707cc018a9485dc
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1631ms]  pacib_gadget_loop_1_0x800c0: 0x8d66d7818a9485dc
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1635ms]  pacib_gadget_loop_2_0x80010: 0x2e3f950211319ce8
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1638ms]  pacib_gadget_loop_2_0x800b0: 0xd6647e8211319ce8
+[01:09:50] 192.168.10.190 GET /log.html
+[01:09:50]   WORKER: [1643ms]  trying to fetch from:http://192.168.10.129:8000/sbx0_main_18.4.js
+[01:09:50] 192.168.10.190 GET /sbx0_main_18.4.js
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3019ms]  trying to fetch from:http://192.168.10.129:8000/sbx1_main.js?v=1778951391628
+[01:09:51] 192.168.10.190 GET /sbx1_main.js
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3093ms]  sbx1: [DIAG] sbx1_main.js IIFE entered, ts=1778951391702
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3097ms]  sbx1: [DIAG] iOS version: 18_6_1
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3101ms]  sbx1: [DIAG] calling get_shared_cache_slide()...
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3104ms]  sbx1: [DIAG] shared_cache_slide=0x4340000
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3107ms]  sbx1: [DIAG] looking up offsets for device_model=iPhone14,3_22G90
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3111ms]  sbx1: [DIAG] offsets found, applying with shared_cache_slide=0x4340000
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3120ms]  sbx1: sample_buffer_data_ptr: 0x113121500
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3124ms]  sbx1: sample_buffer_data_size: 0x684
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3128ms]  sbx1: SLIDE: 0x4340000
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3132ms]  sbx1: [DIAG] main flow: starting sbx1sbx1_interval
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3135ms]  sbx1: Sbx1 starting...
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3138ms]  sbx1: [DIAG] device: iPhone14,2 iOS: 18_6_1
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3143ms]  sbx1: Running on non-A12 Devices
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3146ms]  sbx1: surface_address: 0x13eac4000
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3151ms]  sbx1: surface_size: 0x124000
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3155ms]  sbx1: malloc_zones: 0x1f1a23f08
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3159ms]  sbx1: nano_zone_ptr: 0x1f1a240b0
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3163ms]  sbx1: surface_address: 0x13eac4000
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3167ms]  sbx1: surface_id: 0x13f
+[01:09:51] 192.168.10.190 GET /log.html
+[01:09:51]   WORKER: [3260ms]  sbx1: Before searching loop
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3516ms]  sbx1: Got it: (136) 0x4242424242424242
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3525ms]  sbx1: connection: 0x6e03
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3528ms]  sbx1: source_surface: 0x11333ced0
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3532ms]  sbx1: source_surface_address: 0xb210c8000
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3537ms]  sbx1: source_surface_size: 0x120000
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3543ms]  sbx1: destination_surface: 0x11333cec0
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3546ms]  sbx1: destination_surface_address: 0x13fc00000
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3549ms]  sbx1: destination_surface_size: 0x120000
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3556ms]  sbx1: end_of_target_string_page: 0x115ae4000
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3559ms]  sbx1: target_offset: 0x3f37
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3564ms]  sbx1: Using 6 EXP target threads for this configuration.
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3576ms]  sbx1: connected to com.apple.coremedia.mediaplaybackd.asset.xpc
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3580ms]  sbx1: connection client_port: 0x8003
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3584ms]  sbx1: connection reply_port: 0xa903
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3590ms]  sbx1: surface_id: 0x13f
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3594ms]  sbx1: surface_port: 0x1057cd0a0
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3603ms]  sbx1: Sending message...
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [3882ms]  sbx1: guess_address: 0x122604000
+[01:09:52] 192.168.10.190 GET /log.html
+[01:09:52]   WORKER: [4188ms]  sbx1: Yielding...
+[01:09:53] 192.168.10.190 GET /log.html
+[01:09:53]   WORKER: [4495ms]  sbx1: Yielding...
+[01:09:53] 192.168.10.190 GET /log.html
+[01:09:53]   WORKER: [4798ms]  sbx1: Yielding...
+[01:09:53] 192.168.10.190 GET /log.html
+[01:09:53]   WORKER: [5109ms]  sbx1: Yielding...
+[01:09:54] 192.168.10.190 GET /log.html
+[01:09:54]   WORKER: [5412ms]  sbx1: Yielding...
+[01:09:54] 192.168.10.190 GET /log.html
+[01:09:54]   WORKER: [5722ms]  sbx1: Yielding...
+[01:09:54] 192.168.10.190 GET /log.html
+[01:09:54]   WORKER: [6031ms]  sbx1: Yielding...
+[01:09:55] 192.168.10.190 GET /log.html
+[01:09:55]   WORKER: [6336ms]  sbx1: Yielding...
+[01:09:55] 192.168.10.190 GET /log.html
+[01:09:55]   WORKER: [6641ms]  sbx1: Yielding...
+[01:09:55] 192.168.10.190 GET /log.html
+[01:09:55]   WORKER: [6946ms]  sbx1: Yielding...
+[01:09:55] 192.168.10.190 GET /log.html
+[01:09:55]   WORKER: [7252ms]  sbx1: Yielding...
+[01:09:56] 192.168.10.190 GET /log.html
+[01:09:56]   WORKER: [7556ms]  sbx1: Yielding...
+[01:09:56] 192.168.10.190 GET /log.html
+[01:09:56]   WORKER: [7857ms]  sbx1: Yielding...
+[01:09:56] 192.168.10.190 GET /log.html
+[01:09:56]   WORKER: [8163ms]  sbx1: Yielding...
+[01:09:57] 192.168.10.190 GET /log.html
+[01:09:57]   WORKER: [8468ms]  sbx1: Yielding...
+[01:09:57] 192.168.10.190 GET /log.html
+[01:09:57]   WORKER: [8774ms]  sbx1: Yielding...
+[01:09:57] 192.168.10.190 GET /log.html
+[01:09:57]   WORKER: [9083ms]  sbx1: Yielding...
+[01:09:58] 192.168.10.190 GET /log.html
+[01:09:58]   WORKER: [9386ms]  sbx1: Yielding...
+[01:09:58] 192.168.10.190 GET /log.html
+[01:09:58]   WORKER: [9694ms]  sbx1: Yielding...
+[01:09:58] 192.168.10.190 GET /log.html
+[01:09:58]   WORKER: [9996ms]  sbx1: Yielding...
+[01:09:59] 192.168.10.190 GET /log.html
+[01:09:59]   WORKER: [10305ms] sbx1: Yielding...
+[01:09:59] 192.168.10.190 GET /log.html
+[01:09:59]   WORKER: [10610ms] sbx1: Yielding...
+[01:09:59] 192.168.10.190 GET /log.html
+[01:09:59]   WORKER: [10913ms] sbx1: Yielding...
+[01:09:59] 192.168.10.190 GET /log.html
+[01:09:59]   WORKER: [11224ms] sbx1: Yielding...
+[01:10:00] 192.168.10.190 GET /log.html
+[01:10:00]   WORKER: [11528ms] sbx1: Yielding...
+[01:10:00] 192.168.10.190 GET /log.html
+[01:10:00]   WORKER: [11836ms] sbx1: Yielding...
+[01:10:00] 192.168.10.190 GET /log.html
+[01:10:00]   WORKER: [12141ms] sbx1: Yielding...
+[01:10:01] 192.168.10.190 GET /log.html
+[01:10:01]   WORKER: [12441ms] sbx1: Yielding...
+[01:10:01] 192.168.10.190 GET /log.html
+[01:10:01]   WORKER: [12746ms] sbx1: Yielding...
+[01:10:01] 192.168.10.190 GET /log.html
+[01:10:01]   WORKER: [13056ms] sbx1: Yielding...
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13366ms] sbx1: Yielding...
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13645ms] sbx1: too many attempts, exp_attempt: 8161...
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13654ms] sbx1: [profiler] Sbx1 EXP bypass took 256 ms
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13659ms] sbx1: [profiler] Sbx1 failed in 10519 ms
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13664ms] sbx1: [DIAG] main flow: sbx1sbx1 done, succeeded=false
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13669ms] sbx1: [SBX] XPC OOL race failed, attempting lara-style GPU sandbox escape...
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13675ms] sbx1: [SBX] our pid = 757
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13705ms] sbx1: [SBX] cannot find kernproc/allproc via gpuDlsym
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13710ms] sbx1: [SBX] could not find our proc, cannot attempt GPU sandbox escape
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13714ms] sbx1: [DIAG] main flow: about to cancel remaker_connection
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13718ms] sbx1: closing remaker_connection: 4386605248
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13722ms] sbx1: [DIAG] main flow: remaker_connection cancelled
+[01:10:02] 192.168.10.190 GET /log.html
+[01:10:02]   WORKER: [13726ms] sbx0: ALL DONE!

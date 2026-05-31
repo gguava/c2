@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+  <title>DarkSword Uses 6 Flaws to Hijack iPhones in Seconds</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" sizes="192x192" type="image/png">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="X1LMw1wk1UyxqV7FXjmFrbAvcP6UZe-HXT1iMUEfMvyVJhv9sNiiM3NZfiYtn6giQqld6_fd-9zZWNrAx5qxXQ" />
+  
+    <meta name="extension-id", content="jlnjoejlgadiipndbpilnicleimjfhcb">
+  <meta name="chrome-extension-id", content="jlnjoejlgadiipndbpilnicleimjfhcb">
+
+    <meta name="description" content="A JavaScript based exploit chain called DarkSword can hijack any iPhone running iOS 18.4 to 18.7 through a single website visit. 221 million devices are at risk.">
+
+  <link rel="canonical" href="https://www.gblock.app/articles/darksword-ios-zero-click-exploit-chain">
+  <link rel="alternate" type="application/rss+xml" title="Gblock Articles" href="https://www.gblock.app/articles/feed">
+
+  <!-- Open Graph Socials -->
+  <meta property="og:title" content="DarkSword Uses 6 Flaws to Hijack iPhones in Seconds">
+    <meta property="og:description" content="A JavaScript based exploit chain called DarkSword can hijack any iPhone running iOS 18.4 to 18.7 through a single website visit. 221 million devices are at risk.">
+  <meta property="og:url" content="https://www.gblock.app/articles/darksword-ios-zero-click-exploit-chain">
+  <meta property="og:image" content="https://www.gblock.app/images/og.webp">
+  <meta property="og:type" content="article">
+
+  <!-- Bing webmaster tools -->
+  <meta name="msvalidate.01" content="6E1878071F084A971211985CF4CD9036" />
+  <!-- Yandex webmaster tools -->
+  <meta name="yandex-verification" content="f2ba3d10e1d06e55" />
+
+  <link rel="stylesheet" href="/assets/tailwind-445cb6816d798275256732a6669414acdc35ca3aaabc21f16e88e15385087ab4.css" data-turbo-track="reload" />
+
+  <script>
+//<![CDATA[
+
+    if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark')
+    }
+
+//]]>
+</script>  <script type="importmap" data-turbo-track="reload">{
+  "imports": {
+    "application": "/assets/application-9cb0fa3d7e23cd67ddbe02de7dca2bc13e16f5ba87ea1acb3597bbdb68bedea3.js",
+    "admin": "/assets/admin-5a007568cab2aa00ceea592241a54a5e5b51fb00ca4493a9bb476399409d415d.js",
+    "sessions": "/assets/sessions-77938137621dfaef6f4dc01069e377505e126072f1da37ee8d4782141cb4ca82.js",
+    "@hotwired/turbo-rails": "/assets/turbo.min-4cfe7c6aaeb9120821760aa53763dff54fbc561e500da6482fc43c54c7384929.js",
+    "@hotwired/stimulus": "/assets/stimulus.min-dd364f16ec9504dfb72672295637a1c8838773b01c0b441bd41008124c407894.js",
+    "@hotwired/stimulus-loading": "/assets/stimulus-loading-3576ce92b149ad5d6959438c6f291e2426c86df3b874c525b30faad51b0d96b3.js",
+    "flowbite": "https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.turbo.min.js",
+    "lite-youtube": "https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1/lite-youtube.min.js",
+    "controllers/admin/impersonate_user_controller": "/assets/controllers/admin/impersonate_user_controller-922d75181bfa2b0f9891ae2e2f7bd92b03c09f6bbd3a070c2b2d440f94bf1411.js",
+    "controllers/admin/nav_controller": "/assets/controllers/admin/nav_controller-7f36bb0f6dae9250e923e6a17e70bedf7ee4e645d639e64a0e1d2b756352545c.js",
+    "controllers/application": "/assets/controllers/application-368d98631bccbf2349e0d4f8269afb3fe9625118341966de054759d96ea86c7e.js",
+    "controllers": "/assets/controllers/index-31a9bee606cbc5cdb1593881f388bbf4c345bf693ea24e124f84b6d5c98ab648.js",
+    "controllers/pricing_select_controller": "/assets/controllers/pricing_select_controller-79b7426ccd511743aa82d91686d022450964c7b9aff89a293b0fb0907d2bf4d2.js",
+    "controllers/signup_setups_controller": "/assets/controllers/signup_setups_controller-5093bb5c5d3f7aec1b72efa80267bfe5645a06a12b1635630570fd0c9b18e0d3.js",
+    "helpers/request_helpers": "/assets/helpers/request_helpers-0131004ed4dd04db5c06a9b72c48762adf1a0ebb5405f0882704e8f3cac255f3.js",
+    "lib/extension": "/assets/lib/extension-ac1adcbd97f5db72a4732d00a3d1927a9f9eabc016f0d7a1e71392e41926c406.js",
+    "lib/flash": "/assets/lib/flash-672c186e3b1cf97cf88974d24084f52274fcb4e794a987cc1cb815ef52dc45e7.js",
+    "lib/json_request": "/assets/lib/json_request-894ed72f8bb4c77e4d2beb30d285bacb0de16cd180f658da4b9991ce9a547cae.js"
+  }
+}</script>
+<link rel="modulepreload" href="/assets/application-9cb0fa3d7e23cd67ddbe02de7dca2bc13e16f5ba87ea1acb3597bbdb68bedea3.js">
+<link rel="modulepreload" href="/assets/admin-5a007568cab2aa00ceea592241a54a5e5b51fb00ca4493a9bb476399409d415d.js">
+<link rel="modulepreload" href="/assets/sessions-77938137621dfaef6f4dc01069e377505e126072f1da37ee8d4782141cb4ca82.js">
+<link rel="modulepreload" href="/assets/turbo.min-4cfe7c6aaeb9120821760aa53763dff54fbc561e500da6482fc43c54c7384929.js">
+<link rel="modulepreload" href="/assets/stimulus.min-dd364f16ec9504dfb72672295637a1c8838773b01c0b441bd41008124c407894.js">
+<link rel="modulepreload" href="/assets/stimulus-loading-3576ce92b149ad5d6959438c6f291e2426c86df3b874c525b30faad51b0d96b3.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.turbo.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1/lite-youtube.min.js">
+<link rel="modulepreload" href="/assets/controllers/admin/impersonate_user_controller-922d75181bfa2b0f9891ae2e2f7bd92b03c09f6bbd3a070c2b2d440f94bf1411.js">
+<link rel="modulepreload" href="/assets/controllers/admin/nav_controller-7f36bb0f6dae9250e923e6a17e70bedf7ee4e645d639e64a0e1d2b756352545c.js">
+<link rel="modulepreload" href="/assets/controllers/application-368d98631bccbf2349e0d4f8269afb3fe9625118341966de054759d96ea86c7e.js">
+<link rel="modulepreload" href="/assets/controllers/index-31a9bee606cbc5cdb1593881f388bbf4c345bf693ea24e124f84b6d5c98ab648.js">
+<link rel="modulepreload" href="/assets/controllers/pricing_select_controller-79b7426ccd511743aa82d91686d022450964c7b9aff89a293b0fb0907d2bf4d2.js">
+<link rel="modulepreload" href="/assets/controllers/signup_setups_controller-5093bb5c5d3f7aec1b72efa80267bfe5645a06a12b1635630570fd0c9b18e0d3.js">
+<link rel="modulepreload" href="/assets/helpers/request_helpers-0131004ed4dd04db5c06a9b72c48762adf1a0ebb5405f0882704e8f3cac255f3.js">
+<link rel="modulepreload" href="/assets/lib/extension-ac1adcbd97f5db72a4732d00a3d1927a9f9eabc016f0d7a1e71392e41926c406.js">
+<link rel="modulepreload" href="/assets/lib/flash-672c186e3b1cf97cf88974d24084f52274fcb4e794a987cc1cb815ef52dc45e7.js">
+<link rel="modulepreload" href="/assets/lib/json_request-894ed72f8bb4c77e4d2beb30d285bacb0de16cd180f658da4b9991ce9a547cae.js">
+<script type="module">import "application"</script>
+
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script async src="https://plausible.io/js/pa-GW7wFnKwRwTF9n9H_bxzX.js"></script>
+  <script>
+//<![CDATA[
+
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+
+//]]>
+</script>
+  
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "DarkSword Uses 6 Flaws to Hijack iPhones in Seconds—One Visit Is All It Takes",
+      "inLanguage": "en",
+      "description": "A JavaScript based exploit chain called DarkSword can hijack any iPhone running iOS 18.4 to 18.7 through a single website visit. 221 million devices are at risk.",
+      "datePublished": "2026-03-23",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.gblock.app/articles/darksword-ios-zero-click-exploit-chain"
+      },
+      "image": "https://www.gblock.app/images/guides/darksword_ios_zero_click_exploit_chain.webp",
+      "author": {
+        "@type": "Person",
+        "name": "Jacopo Beschi",
+        "url": "https://www.jacopobeschi.com/about/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Gblock"
+      }
+    }
+  </script>
+
+</head>
+
+  <body class="bg-indigo-50 dark:bg-gray-700 dark:text-gray-200">
+    <div class="flex flex-col min-h-screen">
+      <nav class="bg-white dark:bg-gray-900 fixed w-full z-20 top-0 start-0">
+  <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-5">
+    <!-- Logo -->
+    <a href="/about" class="flex items-center rtl:space-x-reverse">
+      <img class="h-10" alt="Gblock logo" width="40" height="40" src="/assets/logo64-ea8a7518139a7f82e96797120571236193cb9185436b02e98276d8093147d274.png" />
+      <span class="self-center text-2xl font-light tracking-tight whitespace-nowrap dark:text-white">Gblock</span>
+    </a>
+
+    <div class="flex md:order-2 space-x-3 md:space-x-0 rtl:space-x-reverse">
+          <div class="py-1 md:py-0"><a class="block py-2 px-3 text-gray-900 rounded-full hover:bg-indigo-600 hover:text-white md:px-4 dark:text-white dark:hover:bg-indigo-600" href="/sessions/new">Sign in</a></div>
+
+
+
+      <button data-collapse-toggle="navbar-sticky" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600" aria-controls="navbar-sticky" aria-expanded="false">
+        <span class="sr-only">Open main menu</span>
+        <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+        </svg>
+      </button>
+    </div>
+    <div id="navbar-sticky" class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1">
+      <ul class="flex flex-col p-4 md:p-0 mt-2 font-medium border border-gray-100 rounded-lg bg-gray-50 md:space-x-1 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-white dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700">
+        <li class="py-1 md:py-0"><a class="block py-2 px-3 text-gray-900 rounded-full hover:bg-indigo-600 hover:text-white md:px-4 dark:text-white dark:hover:bg-indigo-600" href="/about">About</a></li>
+
+          <li class="py-1 md:py-0"><a class="block py-2 px-3 text-gray-900 rounded-full hover:bg-indigo-600 hover:text-white md:px-4 dark:text-white dark:hover:bg-indigo-600" href="/pricing">Pricing</a></li>
+
+        <li class="py-1 md:py-0"><a class="block py-2 px-3 text-gray-900 rounded-full hover:bg-indigo-600 hover:text-white md:px-4 dark:text-white dark:hover:bg-indigo-600" href="/articles">Articles</a></li>
+
+        <!-- Support Dropdown (Desktop) -->
+        <li class="py-1 md:py-0 hidden md:block relative">
+          <button id="support-dropdown-button" data-dropdown-toggle="support-dropdown" class="flex items-center py-2 px-3 text-gray-900 rounded-full hover:bg-indigo-600 hover:text-white md:px-4 dark:text-white dark:hover:bg-indigo-600">
+            Support
+            <svg class="w-2.5 h-2.5 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+            </svg>
+          </button>
+          <!-- Dropdown menu -->
+          <div id="support-dropdown" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow-lg w-48 dark:bg-gray-700 dark:divide-gray-600">
+            <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+              <li><a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600 dark:hover:text-white" href="/support">Contact Us</a></li>
+              <li><a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600 dark:hover:text-white" href="/faqs">FAQs</a></li>
+              <li><a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600 dark:hover:text-white" target="_blank" rel="nofollow" href="https://chromewebstore.google.com/detail/gblock/jlnjoejlgadiipndbpilnicleimjfhcb/reviews">Leave a Review <svg class='inline w-3 h-3 ml-1' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14'/></svg></a></li>
+              <li><a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600 dark:hover:text-white" href="/affiliates">Affiliates</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <!-- Support Items (Mobile - Expanded inline) -->
+        <li class="py-1 md:hidden">
+          <button type="button" class="flex items-center justify-between w-full py-2 px-3 text-gray-900 rounded-lg hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700" aria-controls="mobile-support-dropdown" data-collapse-toggle="mobile-support-dropdown">
+            Support
+            <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+            </svg>
+          </button>
+          <ul id="mobile-support-dropdown" class="hidden py-2 space-y-1 pl-4">
+            <li>
+              <a class="block py-2 px-3 text-gray-700 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700" href="/support">Contact Us</a>
+            </li>
+            <li>
+              <a class="block py-2 px-3 text-gray-700 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700" href="/faqs">FAQs</a>
+            </li>
+            <li>
+              <a target="_blank" rel="nofollow" class="flex items-center py-2 px-3 text-gray-700 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700" href="https://chromewebstore.google.com/detail/gblock/jlnjoejlgadiipndbpilnicleimjfhcb/reviews">
+                Leave a Review
+                <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+</a>            </li>
+            <li>
+              <a class="block py-2 px-3 text-gray-700 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700" href="/affiliates">Affiliates</a>
+            </li>
+          </ul>
+        </li>
+
+          <li class="py-1 md:py-0"><a class="block py-2 px-3 text-gray-900 rounded-full hover:bg-indigo-600 hover:text-white md:px-4 dark:text-white dark:hover:bg-indigo-600" target="_blank" rel="nofollow" href="https://chromewebstore.google.com/detail/gblock/jlnjoejlgadiipndbpilnicleimjfhcb?utm_source=https%3A%2F%2Fwww.perplexity.ai%2F">Install</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+      <div id="alert-info" class="flex items-center p-4 -mb-10 text-blue-800 border-t-4 border-blue-300 bg-blue-100 dark:text-blue-400 dark:bg-gray-800 dark:border-blue-800 mt-20 -mb-28 hidden" role="alert">
+  <svg class="flex-shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+    <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
+  </svg>
+  <div class="ms-3 text-sm font-medium">
+    
+  </div>
+</div>
+
+<div id="alert-error" class="flex items-center p-4 -mb-10 text-red-800 border-t-4 border-red-300 bg-red-50 dark:text-red-400 dark:bg-gray-800 dark:border-red-800 mt-20 -mb-28 hidden" role="alert">
+  <svg class="flex-shrink-0 w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+    <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
+  </svg>
+  <div class="ms-3 text-sm font-medium">
+    
+  </div>
+</div>
+
+  <div id="lifetime-banner" tabindex="-1" class="flex p-4 mt-20 -mb-20 justify-between w-full border-b border-gray-200 bg-gray-50 dark:bg-gray-700 dark:border-gray-600">
+  <div class="flex items-center mx-auto">
+    <p class="flex items-center text-sm font-normal text-gray-500 dark:text-gray-400">
+    <span class="inline-flex p-1 me-3 bg-gray-200 rounded-full dark:bg-gray-600 w-6 h-6 items-center justify-center shrink-0">
+      <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8.597 3.2A1 1 0 0 0 7.04 4.289a3.49 3.49 0 0 1 .057 1.795 3.448 3.448 0 0 1-.84 1.575.999.999 0 0 0-.077.094c-.596.817-3.96 5.6-.941 10.762l.03.049a7.73 7.73 0 0 0 2.917 2.602 7.617 7.617 0 0 0 3.772.829 8.06 8.06 0 0 0 3.986-.975 8.185 8.185 0 0 0 3.04-2.864c1.301-2.2 1.184-4.556.588-6.441-.583-1.848-1.68-3.414-2.607-4.102a1 1 0 0 0-1.594.757c-.067 1.431-.363 2.551-.794 3.431-.222-2.407-1.127-4.196-2.224-5.524-1.147-1.39-2.564-2.3-3.323-2.788a8.487 8.487 0 0 1-.432-.287Z"/>
+      </svg>
+      <span class="sr-only">Light bulb</span>
+    </span>
+    <span>Limited Spots Available: <a target="_blank" rel="nofollow" class="font-medium text-indigo-600 text-primary-600 hover:underline dark:text-primary-500" href="https://jacopobeschi.gumroad.com/l/gblock">Secure Your Lifetime Subscription on Gumroad!</a></span>
+    </p>
+  </div>
+  <div class="flex items-center">
+    <button data-dismiss-target="#lifetime-banner" type="button" class="shrink-0 inline-flex justify-center w-7 h-7 items-center text-gray-400 hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 dark:hover:bg-gray-600 dark:hover:text-white" aria-label="close">
+      <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+
+      <main class="flex-grow w-full mt-32">
+        
+
+
+<nav class="lg:max-w-6xl mx-auto px-8 pt-6 pb-4" aria-label="Breadcrumb">
+  <ol class="flex items-center gap-2 text-base">
+    <li>
+      <a class="font-medium text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" href="/articles">Articles</a>
+    </li>
+    <li class="text-gray-400 dark:text-gray-500">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+    </li>
+    <li class="font-medium text-gray-800 dark:text-gray-200 truncate max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg">
+      Darksword Ios Zero Click Exploit Chain
+    </li>
+  </ol>
+</nav>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Articles",
+        "item": "https://www.gblock.app/articles"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Darksword Ios Zero Click Exploit Chain",
+        "item": "https://www.gblock.app/articles/darksword-ios-zero-click-exploit-chain"
+      }
+    ]
+  }
+</script>
+
+
+<article class="lg:max-w-6xl mx-auto p-8 bg-white dark:bg-gray-800 shadow-lg dark:shadow-gray-900/30 rounded-xl mb-14">
+  <header class="border-b dark:border-gray-700 pb-4 mb-6">
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+      Mar 23, 2026 · 5 min read
+    </p>
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-white">DarkSword Uses 6 Flaws to Hijack iPhones in Seconds—One Visit Is All It Takes</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-2">A sophisticated JavaScript based exploit chain targets 221 million iPhones through compromised websites, stealing everything from crypto wallets to iCloud files before you even notice.</p>
+  </header>
+
+  <section class="mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-3">A New Threat to Every Recent iPhone</h2>
+
+    <p class="text-gray-700 dark:text-gray-300">Security researchers at Google, Lookout, and iVerify jointly disclosed on March 18, 2026, the discovery of a highly sophisticated iOS exploit kit dubbed DarkSword. The toolkit chains together six separate vulnerabilities, three of which were zero days at the time of discovery, to achieve full device compromise on any iPhone running iOS 18.4 through 18.7.</p>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">That version range covers approximately 14.2% of all active iPhones globally, an estimated 221 million devices. The attack requires no interaction beyond visiting a compromised website in Safari. No clicks, no downloads, no permission prompts. Just loading the page is enough.</p>
+  </section>
+
+  <img class="max-w-xs md:max-w-2xl lg:max-w-5xl" alt="iPhone on dark desk surface with ominous red digital reflections suggesting a security threat" src="/images/guides/darksword_ios_zero_click_exploit_chain.webp" />
+
+  <section class="mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-3">How the Attack Chain Works</h2>
+
+    <p class="text-gray-700 dark:text-gray-300">DarkSword is written entirely in JavaScript and follows a precise five stage attack sequence. When a victim visits a compromised website, a malicious iframe silently loads and fingerprints the device to confirm it is vulnerable.</p>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">The chain then exploits two JavaScriptCore memory corruption flaws (<a target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline" href="https://nvd.nist.gov/vuln/detail/CVE-2025-43529">CVE-2025-43529</a> and CVE-2025-31277) to achieve remote code execution inside Safari. From there it breaks out of the WebContent sandbox using a WebGPU vulnerability, injects into the system media daemon (mediaplaybackd), and escalates to kernel level access through two additional memory corruption flaws (CVE-2025-43510 and CVE-2025-43520). A PAC bypass (CVE-2026-20700) defeats Apple's pointer authentication, the final barrier before full device control.</p>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">Researchers described the approach as a "hit and run": DarkSword collects and exfiltrates targeted data within seconds or minutes, then cleans up traces of its presence. The entire process is invisible to the user.</p>
+  </section>
+
+  <section class="mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-3">What DarkSword Steals</h2>
+
+    <p class="text-gray-700 dark:text-gray-300">Once the exploit chain achieves kernel level access, it deploys a data miner called GHOSTBLADE. The malware harvests an extensive list of personal information:</p>
+    <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mt-2 pl-4">
+      <li>Emails, SMS messages, and messaging app histories (Telegram, WhatsApp, Signal)</li>
+      <li>iCloud files, photos, contacts, and calendar entries</li>
+      <li>Safari browsing history and saved cookies</li>
+      <li>Cryptocurrency wallet data and private keys</li>
+      <li>Saved passwords, Wi-Fi credentials, and Apple Notes</li>
+      <li>Location history, call logs, and installed app inventory</li>
+    </ul>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">The breadth of data collection goes well beyond typical malware. DarkSword essentially creates a complete copy of the victim's digital life in a single pass.</p>
+  </section>
+
+  <section class="mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-3">Who Is Behind It</h2>
+
+    <p class="text-gray-700 dark:text-gray-300">Google's Threat Intelligence Group identified multiple threat actors using DarkSword independently. The Russian espionage group tracked as UNC6353, previously observed using the <a class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener noreferrer" href="/articles/coruna-ios-exploit-kit-nation-state">Coruna exploit kit</a>, deployed DarkSword in watering hole campaigns targeting Ukrainian users. Their version delivered the GHOSTBLADE backdoor to collect intelligence on targets of interest.</p>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">A separate group tracked as UNC6748 used DarkSword against Saudi Arabian targets as early as November 2025, luring victims through a fake Snapchat website and deploying a different backdoor called GHOSTKNIFE. A Turkish commercial surveillance vendor known as PARS Defense was also observed deploying its own payload, GHOSTSABER, through the same exploit chain.</p>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">The fact that state sponsored hackers, commercial surveillance vendors, and criminal operators are all using the same toolkit highlights the accelerating proliferation of offensive mobile capabilities.</p>
+  </section>
+
+  <section class="mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-3">How to Protect Yourself</h2>
+
+    <p class="text-gray-700 dark:text-gray-300">Apple has patched the vulnerabilities across iOS 18.6, 18.7.2, 18.7.3, and iOS 26.x releases. The single most effective defense is updating your iPhone immediately. To check your version, go to Settings, then General, then Software Update.</p>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">Additional protective steps include:</p>
+    <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 mt-2 pl-4">
+      <li>Enable Lockdown Mode (Settings → Privacy & Security → Lockdown Mode) if you are in a high risk category such as a journalist, activist, or government official</li>
+      <li>Avoid clicking links from unknown sources, especially those shared through messaging apps or social media</li>
+      <li>Review your installed apps and remove anything you do not recognize</li>
+      <li>Consider using a mobile security tool like iVerify to scan for indicators of compromise</li>
+    </ul>
+    <p class="text-gray-700 dark:text-gray-300 mt-2">DarkSword is the second major iOS exploit kit discovered in a month, following the Coruna disclosure. The pace of these discoveries suggests that iPhone users can no longer assume their device is secure simply because they are running iOS. Keeping your software up to date is no longer optional; it is the front line of defense.</p>
+  </section>
+</article>
+
+<section class="lg:max-w-6xl mx-auto mb-14">
+  <div class="bg-gradient-to-r from-pink-500 via-indigo-600 to-indigo-700 rounded-2xl p-8 md:p-12 text-center text-white shadow-xl">
+    <h2 class="text-2xl md:text-3xl font-bold mb-3">Stop Email Tracking in Gmail</h2>
+    <p class="text-lg md:text-xl opacity-90 mb-6 max-w-2xl mx-auto">
+      Spy pixels track when you open emails, where you are, and what device you use. Gblock blocks them automatically.
+    </p>
+      <a class="inline-flex items-center bg-white text-indigo-700 hover:bg-gray-100 font-semibold rounded-full text-lg px-8 py-4 text-center shadow-lg hover:shadow-xl transition-all duration-200" target="_blank" href="https://chromewebstore.google.com/detail/gblock/jlnjoejlgadiipndbpilnicleimjfhcb?utm_source=https%3A%2F%2Fwww.perplexity.ai%2F">
+        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none" class="w-7 h-7 me-3">
+<path d="M33.4219 44.5312C36.0938 36.7969 43.8281 32.1562 52.125 32.7188L80.9531 34.2656C78 28.3594 73.3594 23.2969 67.1719 19.7812C61.6875 16.5469 55.6406 15 49.7344 15C39.4688 15.1406 29.3438 19.6406 22.7344 28.0781L33.4219 44.5312ZM38.0625 49.875C38.0625 56.4844 43.2656 61.6875 49.875 61.6875C56.3438 61.6875 61.5469 56.4844 61.5469 49.875C61.5469 43.4062 56.3438 38.2031 49.875 38.2031C43.2656 38.2031 38.0625 43.4062 38.0625 49.875ZM82.3594 37.3594L62.6719 38.3438C68.0156 44.6719 68.1562 53.6719 63.6562 60.5625L47.9062 84.75C54.375 85.1719 61.125 83.625 67.1719 80.1094C82.3594 71.3906 88.4062 53.1094 82.3594 37.3594ZM33.7031 56.625L20.625 30.8906C16.9688 36.375 15 42.8438 15 49.875C15 67.3125 27.6562 81.7969 44.3906 84.3281L53.3906 66.8906C45.2344 68.2969 37.5 63.9375 33.7031 56.625Z" fill="currentColor"></path>
+</svg>
+        Try Gblock Free for 30 Days
+</a>    <p class="text-sm opacity-75 mt-4">No credit card required. Works with Chrome, Edge, Brave, and Arc.</p>
+  </div>
+</section>
+
+
+      </main>
+
+      <footer class="w-full p-4 sm:p-4 bg-white dark:bg-gray-800">
+  <div class="text-center sm:text-right md:px-6">
+    <span>
+      <a class="font-medium text-indigo-600 text-primary-600 hover:underline dark:text-primary-500 whitespace-nowrap" href="/privacy">Privacy &amp; Cookie Policy</a>
+    </span>
+    <span class="sm:inline">|</span>
+    <span>
+      <a class="font-medium text-indigo-600 text-primary-600 hover:underline dark:text-primary-500 whitespace-nowrap" href="/terms">Terms of Service</a>
+    </span>
+  </div>
+  <hr class="my-2 border-gray-200 sm:mx-auto dark:border-gray-700"/>
+  <div class="text-center text-gray-500 text-sm space-y-1">
+    <div>
+      <span>© 2024–2026 Gblock</span><span class="pl-3">Jacopo Beschi</span><span class="pl-3">Via Don Lino Bonomelli 24, 25018 Montichiari (BS), Italy</span><span class="pl-3">VAT ID: IT04318360981</span>
+    </div>
+    <div>
+      <span>Gmail is a registered trademark of Google. Gblock is not affiliated with Google or Gmail.</span>
+    </div>
+  </div>
+</footer>
+
+    </div>
+  </body>
+</html>
