@@ -17,6 +17,7 @@ const boxed_arr = [{}];
 self[0] = unboxed_arr;
 self[1] = boxed_arr;
 (() => {
+try { self.postMessage({type:'debug', msg:'[WORKER] IIFE started'}); } catch(e) {}
 function sleep(ms) {
   const begin = Date.now();
   while (Date.now() - begin < ms);
@@ -9631,8 +9632,10 @@ async function main() {
     bitmap.close();
   }
   let slow_fcall_resolve;
+  try { self.postMessage({type:'debug', msg:'[WORKER] about to set onmessage'}); } catch(e) {}
   self.onmessage = async function (e) {
     const data = e.data;
+    try { self.postMessage({type:'debug', msg:'[WORKER] onmessage received: ' + data.type}); } catch(e2) {}
     switch (data.type) {
       case 'dlopen_workers_prepared':
         {
