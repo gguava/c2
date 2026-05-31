@@ -92,7 +92,9 @@ print("[LOADER] workerBlobUrl=" + workerBlobUrl);
         const origin = location.origin;
         let worker = null;
         try {
+            print("[LOADER] Worker type: " + typeof Worker + " native: " + (Worker.toString().indexOf('native') > -1));
             worker = new Worker(workerBlobUrl);
+            print("[LOADER] Worker instance: " + typeof worker + " isNull: " + (worker === null) + " isUndefined: " + (worker === undefined));
             worker.onerror = function(e) { print("[LOADER] Worker ERROR: " + e.message + " at " + e.filename + ":" + e.lineno); };
             print("[LOADER] Worker created successfully");
         } catch(e) {
