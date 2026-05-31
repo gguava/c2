@@ -8052,20 +8052,10 @@
     // Expose surface_address to evaluated scripts
     globalThis.__sa = surface_address;
 
-    // Convert pe_main.js to UTF-8, preprocess for single evaluateScript
+    // Convert pe_main.js — NO preprocessing, original code
     let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
-    LOG(`[MPD] pe_main.js raw: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
-
-    // Strip IIFE for lazy compilation
-    function strip_iife(code) {
-      let s = code;
-      if (s.startsWith('(() => {\n')) { s = s.substring(9); }
-      s = s.replace(/\n\}\)\(\);\s*$/, '');
-      return s;
-    }
-    full_code = strip_iife(full_code);
-    full_code = full_code.split('/******/').join('');
-    LOG(`[MPD] pe_main preprocessed: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
+    LOG(`[MPD] pe_main.js original: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
+    // NO strip_iife, NO comment removal — evaluate original 778KB code
 
     // Write to IOSurface and create CFString
     let eval_base = 0x40000n;
