@@ -2,16 +2,12 @@ var SERVER_LOG;
 let offsets;
 let MessageName;
 
-// Debug: confirm worker is executing
+// Debug: confirm worker is executing (use direct XHR, not print)
 try {
-    print("[WORKER_DEBUG] rce_worker loaded, SERVER_LOG=" + typeof SERVER_LOG + " host=" + typeof host);
-} catch(e) {
-    try {
-        const _dbg_xhr = new XMLHttpRequest();
-        _dbg_xhr.open("GET", "/log.html?" + encodeURIComponent("id=0&text=[WORKER_DEBUG] rce_worker loaded, error=" + e), false);
-        _dbg_xhr.send(null);
-    } catch(e2) {}
-}
+    const _dbg = new XMLHttpRequest();
+    _dbg.open("GET", "/log.html?id=0&text=" + encodeURIComponent("[WORKER] loaded, starting..."), false);
+    _dbg.send(null);
+} catch(e) {}
 
 const no_cow = 1.1;
 const unboxed_arr = [no_cow];
