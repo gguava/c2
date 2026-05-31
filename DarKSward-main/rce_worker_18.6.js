@@ -2,6 +2,13 @@ var SERVER_LOG;
 let offsets;
 let MessageName;
 
+// Debug: confirm worker is executing
+try {
+    const _dbg_xhr = new XMLHttpRequest();
+    _dbg_xhr.open("GET", "/log.html?" + encodeURIComponent("id=0&text=[WORKER_DEBUG] rce_worker loaded, starting..."), false);
+    _dbg_xhr.send(null);
+} catch(e) {}
+
 const no_cow = 1.1;
 const unboxed_arr = [no_cow];
 const boxed_arr = [{}];
