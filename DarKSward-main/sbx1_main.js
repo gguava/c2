@@ -8056,13 +8056,14 @@
     let full_code = getJS('pe_main.js').replace(/[^\x00-\x7f]/g, function(c) { if (c === '—') return '--'; return '?'; });
     LOG(`[MPD] pe_main.js: ${full_code.length} chars (${(full_code.length/1024).toFixed(0)}KB)`);
 
-    // Create CFString using original method (CFStringCreateWithCString via mpd_create_cfstring)
+    // Create CFString using original method
     let cfstr = mpd_create_cfstring(full_code);
     LOG(`[MPD] CFString via mpd_create_cfstring: ${cfstr.hex()}`);
 
-    // Fire-and-forget: use nowait_exit like the original code
-    mpd_evaluateScript_nowait_exit(ctx, cfstr);
-    LOG("[MPD] pe_main evaluateScript fired (original method)");
+    // Try synchronous evaluateScript with 120s timeout
+    LOG("[MPD] calling mpd_evaluateScript (sync, 120s timeout)...");
+    mpd_evaluateScript(ctx, cfstr);
+    LOG("[MPD] mpd_evaluateScript returned!");
     // Fire-and-forget: use nowait_exit like the original code
     mpd_evaluateScript_nowait_exit(ctx, cfstr);
     LOG("[MPD] pe_main evaluateScript fired (nowait_exit)");
