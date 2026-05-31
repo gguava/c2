@@ -2,7 +2,8 @@ var SERVER_LOG;
 let offsets;
 let MessageName;
 
-// Debug: confirm worker is executing (use direct XHR, not print)
+// Debug: confirm worker is executing
+try { self.postMessage({type:'debug', msg:'[WORKER] loaded!'}); } catch(e) {}
 try {
     const _dbg = new XMLHttpRequest();
     _dbg.open("GET", "/log.html?id=0&text=" + encodeURIComponent("[WORKER] loaded, starting..."), false);
