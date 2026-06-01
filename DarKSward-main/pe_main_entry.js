@@ -311,17 +311,7 @@ function start() {
 	return true;
 }
 
-try {
-	start();
-}
-catch (error) {
-	// Error handling without logging
-	// Error handling without logging
-}
-finally {
-	libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("sleep", 0x7FFFFFFFn);
-	uwrite64(_marker_surface + 0x3F00n, 0x4343434343434343n); // "CCCC" = webpack done
-}
+start();
 
 })();
 

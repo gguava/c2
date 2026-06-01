@@ -1,4 +1,5 @@
 (() => {
+  try { print('[DIAG] SBX0-START ts=' + Date.now()); } catch(_e) {}
   const {
     write8,
     read32,
@@ -7011,10 +7012,13 @@
     return identifier++;
   }
   const crash_timeout = 100;
+  print('[SBX0] about to read runLoopHolder_tid');
   const runLoopHolder_tid = read64(offsets.runLoopHolder_tid);
+  print('[SBX0] runLoopHolder_tid done: ' + runLoopHolder_tid.hex());
   LOG(`runLoopHolder_tid: ${runLoopHolder_tid.hex()}`);
+  print('[SBX0] about to read webProcess');
   const webProcess = read64(offsets.WebProcess_singleton);
-  LOG(`webProcess: ${webProcess.hex()}`);
+  print('[SBX0] webProcess done: ' + webProcess.hex());
   const pageMap = read64(webProcess + 0x78n);
   const pageMapData = read_hashmap(pageMap);
   const webPages = [...pageMapData.values()];
@@ -7045,7 +7049,9 @@
   let uiConnection = new Connection(uiProcessConnection, false);
   let gpuProcessConnectionIdentifier = read64(gpuProcessConnection + offsets.m_gpuProcessConnection_m_identifier);
   let retry_count = 0;
+  print('[SBX0] about to call SBX0()');
   (function SBX0() {
+    print('[SBX0] SBX0() retry=' + retry_count);
     LOG(`[+] SBX0() (retry: ${retry_count++})`);
     function GPUConnectionToWebProcess_CreateRenderingBackend(backendConnection) {
       gpuConnection.sendMessage(new Encoder(MessageName.GPUConnectionToWebProcess_CreateRenderingBackend, 0n).encode('uint64_t', backendConnection.identifier).encode('uint64_t', backendConnection.buffer.size), [backendConnection.receivePort, backendConnection.buffer.port]);
@@ -8393,8 +8399,11 @@
         const gpuFcallDisableSleep = gpu_fcall_disable_sleep;
         const addrof = p.addrof;
         const sc_slide = p.slide;
-        const sbx1_script = getJS('/sbx1_main.js');
+        const sbx1_script = getJS('/sbx1_main.js?v=' + Date.now());
+        try { print('[DIAG] sbx1 loaded len=' + (sbx1_script ? sbx1_script.length : 'null')); } catch(_e) {}
+        try { print('[DIAG] about to eval sbx1'); } catch(_e) {}
         eval(sbx1_script);
+        try { print('[DIAG] sbx1 eval returned'); } catch(_e) {}
         LOG('Restore bmalloc metadata after emptyString Corruption');
         gpu_write64(offsets.emptyString + 0x68n, 0x300000005n);
         gpu_write64(offsets.emptyString + 0x70n, 0x100000080n);
@@ -8415,6 +8424,8 @@
         fcall(offsets.exit, 0n);
         gpu_fcall_close();
       } catch (e) {
+        try { print('[DIAG] SBX0 ERROR: ' + e); } catch(_e2) {}
+        try { print('[DIAG] SBX0 STACK: ' + (e && e.stack ? e.stack.substring(0, 200) : 'no stack')); } catch(_e2) {}
         LOG(`${e} `);
         LOG(btoa(e));
       }

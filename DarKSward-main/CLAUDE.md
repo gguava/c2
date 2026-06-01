@@ -153,6 +153,21 @@ Key ongoing work:
 
 **注意:** GitHub 仓库（`AntonioCiolino/DarkSword-Analysis`、`Kev1nLevin/darksword-kexploit-ios18`）是二手整理/分析，偏移信息需通过 kernelcache disassembly 验证后才能使用。
 
+### 分支版本索引
+
+项目有多个分支解决不同的 exploit 阶段问题。详细索引、特点、适用场景见 `branch_index.md`。**当前 `original-code` 分支在共同祖先 `3e6eb54` 之前，缺少所有后续改进**。
+
+快速参考（需要更详细信息查 `branch_index.md`）：
+
+| 当前症状 | 推荐版本 | 关键 commit |
+|---------|---------|------------|
+| fcall 阻塞、BigInt timeout 不触发 | `JSC-原语` | `f5551a5` |
+| evaluateScript 后 stage1 状态未知 | `JSC-原语` | `3e6eb54`（10s 轮询） |
+| CFString buffer 为 NULL | `fix/optionC` | `bee53af` |
+| evaluateScript 卡死 fcall | `fix/optionD` | `f89f093` |
+| VFS race 失败率高 | `lara-sbx` | `9f19110` |
+| PurpleGfxMem 不可用（13 Pro） | `approach-A` | `384c4cb` |
+
 ### 概述
 
 DarkSword 是一个纯 JavaScript 实现的 iOS 全链 exploit，支持 iOS 18.4–18.7，使用 **6 个 CVE** 完成从网页到内核权限的完整攻击链。由 GTIG 发现并归因，被多个商业监控厂商和国家背景威胁 actor 使用（UNC6748、PARS Defense、UNC6353）。

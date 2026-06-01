@@ -1,4 +1,10 @@
 (() => {
+  // DIAG: 用 uwrite64 写 IOSurface marker（不依赖 fcall_init）
+  try {
+    let _buf = uread64(addrof(func_offsets_array) + 0x10n);
+    let _surface = uread64(_buf + 14n * 0x8n);
+    write64(_surface + 0x3F60n, 0x50455f5354415254n); // "PE_START"
+  } catch(_e) {}
   LOG("[PE] IIFE entered");
   fcall_init();
   LOG("[PE] fcall_init done");
@@ -8431,15 +8437,7 @@ function start() {
 	return true;
 }
 
-try {
-	start();
-}
-catch (error) {
-	// Error handling without logging
-}
-finally {
-	libs_Chain_Native__WEBPACK_IMPORTED_MODULE_0__["default"].callSymbol("exit", 0n);
-}
+start();
 
 })();
 
