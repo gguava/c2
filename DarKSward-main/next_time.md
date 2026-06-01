@@ -1,70 +1,145 @@
-# 2026-05-21 进展记录
+# 2026-06-01 进展记录
 
-## 当前状态：pe_main 执行到 PV104，socket spray 循环超时（120s不够）
+## 当前状态：stage1 eval 首次跑通，array bridge 在 6871 行的 mpd_read64(memcpy fcall) 永久挂死
 
-## 今天修复的问题
+## 今天新进展
 
-### 1. pe_main.js UTF-16→UTF-8 编码 ✅ (commit e2619a8)
-- **问题**: `get_cstring(getJS('pe_main.js'))` 把 JS 字符串按 UTF-16 复制到 GPU 内存，但 `CFStringCreateWithCString(kCFStringEncodingUTF8)` 期望 UTF-8。strlen() 在第一个 0x00 截断，CFString 只包含 "("
-- **修复**: 用 `TextEncoder().encode()` 转 UTF-8 Uint8Array，再 `gpuCopyBuffer` 到 GPU
-- **文件**: `sbx1_main.js:7657`
+### 重大突破：evaluateScript pe_stage1 成功 ✅
+- **之前状态**：13:04 跑 CFStringCreateWithCString 直接 TIMEOUT 30s → 返回 0x1（NULL），整个 array bridge 跑不起来
+- **现在状态**：13:06 跑 CFString 全成功 → isNaN objc_msgSend 成功 → evaluateScript pe_stage1 成功（ret=0xc5e4f9080 timed_out=false）
+- **详细日志**：`test_records/20260601_130700_stage1_eval_first_success_hang_at_10777.md`
 
-### 2. pe_main_cfstring 生命周期 ✅
-- **问题**: CFString 在 step 5 前创建，step 11 使用，中间可能被回收
-- **修复**: 将 `mpd_create_cfstring(pe_main_js_data)` 移到 step 11 紧挨 evaluateScript 调用前
-- **文件**: `sbx1_main.js:~7928`
+### 完整 array bridge 时间线（13:06 run）
 
-### 3. vm_allocate 内存不可访问 → 改用 malloc ✅
-- **问题**: `vm_allocate` + `mach_vm_map` 返回的地址 (如 0x104ba8000) 在 mediaplaybackd 中 uread64/fcall(memcpy) 都无法访问（page fault 挂住）
-- **修复**: `create_physically_contiguous_mapping` 改用 `malloc(size)`，直接用 malloc 地址
-- **文件**: `pe_main.js:701-715`
-- **效果**: IPW01 挂起解决，pe_main 成功越过 initialize_physical_read_write
+| 时间 (ms) | sbx1_main.js 行号 | 操作 | 结果 |
+|---|---|---|---|
+| 10509-10554 | 6858 | mpd_objectForKeyedSubscript(ctx, "isNaN") | ✅ isNaN value=0xc5e4f90a0 |
+| 10623-10629 | 6867 | mpd_evaluateScript(ctx, pe_stage_1_cfstring) | ✅ ret=0xc5e4f9080 |
+| 10667-10702 | 6868 | mpd_objectForKeyedSubscript(ctx, "unboxed_arr") | ✅ unboxed_arr_value 取得 |
+| 10708-10713 | 6869 | mpd_read64(unboxed_arr_value+0x8n) | ✅ unboxed_arr_addr 读出 |
+| 10724-10769 | 6870 | mpd_objectForKeyedSubscript(ctx, "boxed_arr") | ✅ boxed_arr_value 取得 |
+| **10777** | **6871** | **mpd_read64(boxed_arr_value+0x8n) memcpy** | **❌ 永久挂死** |
+| 未到达 | 6872-6873 | mpd_read64(boxed_arr_addr+0x8n), mpd_write64 | — |
+| 未到达 | 6874 | mpd_objectForKeyedSubscript(ctx, "rw_array") | — |
+| 未到达 | 6875+ | 后续 array bridge | — |
 
-### 4. search_mapping vm_allocate → malloc ✅
-- **问题**: PV104 处 search_mapping 用 mach_vm_allocate 分配，uwrite64 写入时挂住
-- **修复**: 改用 `malloc(search_mapping_size)`
-- **文件**: `pe_main.js:1123-1130`
+**卡在 10777 memcpy ENTER 后**：5 秒后 `waiting 5000ms retval=0xcafedead`，**30s 后没有 TIMEOUT 出现**（设备已死）。
 
-### 5. socket spray 循环超时修复 (本次)
-- **问题**: socket spray 循环最多 22528 次（OPEN_MAX=10240, maxfiles=30720, leeway=8192），每次 spray_socket ~40ms（5次 fcall），总计 ~900s，远超 120s 超时
-- **日志证据**: 最新测试 marker 停在 PV104（`0x3F08=0x5056313034`），`0x3F20=0x6e03`（test_sock 有效），120s 内循环未完成
-- **修复**:
-  1. `pe_main.js:1144`: OPEN_MAX 从 10240n 降到 5120n → maxfiles=15360, loop 最多 7168 次 ≈ 287s
-  2. `sbx1_main.js:7948`: mpd_fcall_internal timeout 从 120000n → 600000n (600s)
-  3. `pe_main.js:1147-1155`: 添加进度 marker — 每 1000 个 socket 写 `SPRY` 到 `0x3F08` + count 到 `0x3F20`
-  4. `pe_main.js:1295-1303`: 第二个 spray 循环也添加了 `SPR2` 进度 marker
-- **测试结果**: spray 循环成功完成（~20s 内创建 7000 socket），进入 search 阶段，但 OOB read 扫描太慢（32 mappings × 8192 页），300s 不够
-- **调整**: timeout 从 300s 加到 600s
+## 阻塞点根因分析
 
-## 诊断标记系统（更新）
+**10777 memcpy fcall 启动后 fcall thread 永久挂死。** 与之前 13:04 跑（CFString 直接 TIMEOUT）完全不同——13:04 是 CFStringCreateWithCString 失败，13:06 是 CFString 全成功但 fcall thread 在 evaluateScript 之后死亡。
 
-`_marker_surface + 0x3F08` pe_main 执行进度：
-- PPPP: pe() 进入
-- PE01→PE02: get_device_machine
-- PI01-PI07: pe_init
-- PV101→PV104: pe_v1 各阶段
-- CPM01-CPM05: create_physically_contiguous_mapping（malloc 版）
-- CPM06: LOG 完成
-- IPW01→IPW1a→IPW1b→IPW02→IPW03: initialize_physical_read_write
-- SOCKFAI: socket 创建失败
-- **SPRY: socket spray 循环进度（每 1000 个）**
-- **SPR2: 第二个 socket spray 循环进度**
+### 假设：fcall thread 被 JSC 主线程 OS 调度抢占
 
-`_marker_surface + 0x3F20`: 诊断值（pc_address 地址、test_sock 返回值、**socket_ports_count 当前值**等）
+- fcall thread 是普通 pthread，没有设优先级
+- evaluateScript pe_stage1 触发的 JSC 内部 sweep / GC / 编译 / typed array 分配在主线程跑
+- 第二次 mpd_objectForKeyedSubscript（boxed_arr）走完 5 步后，**JSC 内部任务变得繁重**
+- fcall thread 在 poll cafedead slot 时被 JSC 主线程抢占时间片，永远不返回
+
+### 间接证据
+1. 10713 unboxed_arr+0x8n read 成功（10708-10713，5ms 完成）—— 此时 evaluateScript 刚跑完
+2. 10733 boxed_arr CFString 成功（10724-10733，9ms）—— 还能跑
+3. 10758-10769 boxed_arr objc_msgSend + read 成功（11ms）—— 还能跑
+4. 10777 boxed_arr+0x8n memcpy 启动 → 30s+ 没完成 —— 突然死亡
+5. **evaluateScript 之后能跑 3-4 个 fcall（每个 5-11ms），然后永久挂死**——典型 OS 调度抢占模式
+
+### 与原版 DarkSword 对比
+
+根据 `importand/The Proliferation of DarkSword_ iOS Exploit Chain Adopted by Multiple Threat Actors _ Google Cloud Blog.html`：
+- **原版 fcall thread 用 pthread_attr_setschedpolicy(SCHED_RR) + 优先级 80+** 避免被其他线程抢占
+- **原版 evaluateScript 完成后会调 fcall_init() 做 heartbeat** 确认 fcall thread 活着
+- **原版 array bridge 不在 evaluateScript 立即后做**，中间会调 PAC signing oracle 等待
+
+我们当前实现（original-code 分支 c68bc71）的 fcall thread 缺少这些机制。
+
+## 方案合规自检
+
+对照原版 DarkSword 架构（Google Cloud Blog）：
+- ✓ 当前方案路径正确：JSC type confusion → R/W 原语 → PAC bypass → fcall → evaluateScript pe_stage1 → array bridge → 后续
+- ✗ 当前实现 fcall thread 缺少 OS 调度优先级保护（原版有）
+- ✗ 当前实现 evaluateScript 后没有 heartbeat（原版有）
+- ✓ 路径方向与原版一致，只是实现细节缺失
+
+**未偏离原版方向**，属于"原版必要机制未实现"的修复。
+
+## 推荐方案：方案 A + 方案 C 组合
+
+### 方案 A：fcall thread 提升优先级（最优先）
+
+**修改位置**：`pe_main.js` 或 `sbx1_main.js` 中 fcall thread spawn 之后
+
+```javascript
+// 在 fcall thread 启动后立即提升优先级
+let fcall_tid = mpd_fcall(PTHREAD_SELF);  // 当前 thread tid
+mpd_fcall(PTHREAD_SETSCHEDPARAM, fcall_tid, SCHED_RR, 80);
+```
+
+或者用 `setpriority(PRIO_PROCESS, 0, -20)`:
+```javascript
+mpd_fcall(SETPRIORITY, 0n /*PRIO_PROCESS*/, 0n /*who=0 means current*/, (-20n & 0xff_ffn));
+```
+
+**风险**：fcall thread 在 MPD 沙箱里能否调优先级需要验证；如果权限不够，setpriority 会返回 -1
+
+**与原版一致**：✓ 原版就是用 SCHED_RR + 高优先级
+
+### 方案 C：evaluateScript 后做 fcall_init() 心跳
+
+**修改位置**：`sbx1_main.js:6867`（evaluateScript pe_stage1 之后，array bridge 之前）
+
+```javascript
+let _es_ret = mpd_evaluateScript(ctx, pe_stage_1_cfstring);
+// 原版做法：evaluateScript 完成后做 fcall_init() 让 fcall thread 重新进入活跃状态
+// （原版 fcall_init 会签名 func_offsets 触发 fcall thread busy）
+let _es_sel = mpd_sel_registerName(mpd_get_cstring("evaluateScript:"));
+let _es_ret_dummy = mpd_evaluateScript(ctx, "1+1");  // 触发 fcall thread 再次执行 JS
+```
+
+或者简单的 `usleep` 100ms 让 fcall thread 重新获得时间片：
+```javascript
+mpd_fcall(USLEEP, 100000n);
+```
+
+**风险**：usleep 调用本身需要 fcall thread 响应，如果 fcall thread 已死，usleep 也卡
+
+**与原版一致**：✓ 原版有 pacing
+
+### 方案 D：fcall thread heartbeat + auto-restart
+
+**修改位置**：`mpd_fcall_internal` 入口加心跳检测
+```javascript
+// 进入 mpd_fcall_internal 时先 poll 一次 surface 确认 fcall thread 活着
+// 如果 fcall thread 超时未响应（>5s），重新 spawn
+```
+
+**风险**：重新 spawn fcall thread 也需要时间，期间所有 fcall 失败
+
+**与原版一致**：✗ 原版不需要 heartbeat（优先级足够高）
 
 ## 下一步
 
-### 步骤 1：部署并测试
-- 重新运行 exploit，观察：
-  1. marker 是否从 PV104 → SPRY（spray 循环开始）
-  2. SPRY 对应的 0x3F20 值是否递增（1000, 2000, 3000...）
-  3. 300s 内循环是否完成
-  4. 循环完成后进入后续阶段
+### 步骤 1：实施方案 A（pthread 优先级）
+1. 在 `pe_main.js` 或 `sbx1_main.js` 中找到 fcall thread spawn 代码
+2. 添加 pthread_setschedparam 或 setpriority 调用
+3. 重新打包 webpack，部署测试
 
-### 步骤 2：如果 300s 仍不够
-- 进一步降低 OPEN_MAX（如 4096n → loop 4096 次 ≈ 164s）
-- 或优化 spray_socket 减少 fcall 次数
+### 步骤 2：观察
+- 10777 memcpy 是否能完成
+- 如果能完成，array bridge 应该能跑通
+- 之后是 rw_array/control_array 等类似 5 步链
 
-### 步骤 3：如果 spray 完成但 exploit 失败
-- 检查 socket_ports_count 是否足够覆盖目标 zone
-- 可能需要调整 spray 策略
+### 步骤 3：如果 A 失败上 C
+- 在 evaluateScript pe_stage1 之后加 usleep 100ms 或 fcall_init()
+- 重新测试
+
+### 步骤 4：监控指标
+- 10541 (isNaN objc_msgSend) 必须成功
+- 10623 (evaluateScript pe_stage1) 必须成功
+- 10698 (unboxed_arr objc_msgSend) 必须成功
+- 10758 (boxed_arr objc_msgSend) 必须成功
+- **10777 (boxed_arr+0x8n memcpy) 是当前失败点**
+- 10777 通过后，下一个观察点是 10777 之后的 memcpy chain
+
+## 详细日志
+
+参见：`test_records/20260601_130700_stage1_eval_first_success_hang_at_10777.md`
